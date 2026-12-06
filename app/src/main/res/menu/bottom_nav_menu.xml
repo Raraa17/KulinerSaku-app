@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_map"
+        android:icon="@android:drawable/ic_menu_mapmode"
+        android:title="Peta" />
+    <item
+        android:id="@+id/nav_gps"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:title="GPS" />
+    <item
+        android:id="@+id/nav_culinary"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Kuliner" />
+    <item
+        android:id="@+id/nav_ai"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="LokaRasa AI" />
+</menu>
