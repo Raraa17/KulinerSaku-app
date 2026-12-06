@@ -6,120 +6,162 @@ import com.example.tugasweek12.model.CulinarySpot
 object CulinaryRepository {
     val curatedSpots = mutableListOf(
         CulinarySpot(
-            "Kantin Pusat ITS (Pujasera)",
-            "Budget Mahasiswa",
-            "Rp 10k - 25k",
-            "Pusat kuliner legendaris di dalam kampus ITS dengan beragam pilihan makanan dan minuman hemat khas mahasiswa.",
-            "Komplek Kampus ITS Sukolilo, Surabaya",
-            -7.2825,
-            112.7943,
-            listOf(
-                CulinaryMenuItem("Nasi Ayam Penyet", "Rp 15.000"),
-                CulinaryMenuItem("Es Teh Manis", "Rp 4.000"),
-                CulinaryMenuItem("Mie Goreng Spesial", "Rp 12.000")
+            name = "Kantin Pusat ITS (Pujasera)",
+            category = "Kantin Kampus",
+            priceRange = "Rp 10k - 22k",
+            description = "Pusat jajanan dan makan siang utama di dalam area Kampus ITS Sukolilo dengan banyak pilihan stan nasi, penyetan, mie, dan minuman hemat mahasiswa.",
+            address = "Jl. Teknik Mesin, Kampus ITS Sukolilo, Keputih, Surabaya",
+            latitude = -7.283836,
+            longitude = 112.794111,
+            menuList = listOf(
+                CulinaryMenuItem("Nasi Ayam Penyet + Sambal", "Rp 15.000"),
+                CulinaryMenuItem("Nasi Campur / Rames", "Rp 13.000"),
+                CulinaryMenuItem("Mie Goreng Jawa + Telur", "Rp 12.000"),
+                CulinaryMenuItem("Es Teh Manis / Es Jeruk", "Rp 4.000")
             ),
             isRealtimeOsm = false
         ),
         CulinarySpot(
-            "Gebang Lor Street Food",
-            "Kuliner Malam",
-            "Rp 12k - 30k",
-            "Kawasan jajanan malam paling ramai di dekat gerbang ITS, mulai dari aneka penyetan, seafood, hingga martabak.",
-            "Jl. Gebang Lor, Sukolilo, Surabaya",
-            -7.2885,
-            112.7850,
-            listOf(
-                CulinaryMenuItem("Penyetan Lele", "Rp 13.000"),
-                CulinaryMenuItem("Nasi Bebek Sambal Hitam", "Rp 22.000"),
-                CulinaryMenuItem("Martabak Manis Mini", "Rp 15.000")
+            name = "Kantin Teknik Sipil ITS",
+            category = "Kantin Kampus",
+            priceRange = "Rp 10k - 20k",
+            description = "Kantin favorit mahasiswa di jalur Main Spine ITS dengan menu cepat saji rumahan, soto ayam, nasi goreng, dan minuman segar untuk jeda kuliah.",
+            address = "Main Spine ITS, Kampus ITS Sukolilo, Keputih, Surabaya",
+            latitude = -7.279979,
+            longitude = 112.793194,
+            menuList = listOf(
+                CulinaryMenuItem("Soto Ayam + Nasi", "Rp 13.000"),
+                CulinaryMenuItem("Nasi Goreng Jawa", "Rp 14.000"),
+                CulinaryMenuItem("Tahu Tek Surabaya", "Rp 12.000"),
+                CulinaryMenuItem("Es Milo / Es Teh", "Rp 5.000")
             ),
             isRealtimeOsm = false
         ),
         CulinarySpot(
-            "Kopi Kenangan Keputih",
-            "Kafe Nugas",
-            "Rp 15k - 40k",
-            "Tempat ngopi dan nugas favorit mahasiswa dengan suasana tenang, AC sejuk, dan stopkontak di setiap meja.",
-            "Jl. Keputih Raya No. 45, Surabaya",
-            -7.2845,
-            112.7960,
-            listOf(
-                CulinaryMenuItem("Kopi Kenangan Mantan", "Rp 20.000"),
-                CulinaryMenuItem("Roti Bakar Cokelat Keju", "Rp 18.000"),
-                CulinaryMenuItem("Americano", "Rp 16.000")
+            name = "Warung Tegal Citra Baru (Gebang)",
+            category = "Warteg 24 Jam",
+            priceRange = "Rp 10k - 22k",
+            description = "Warteg prasmanan 24 jam yang sangat dikenal mahasiswa dan anak kos ITS di kawasan Gebang Lor dengan puluhan lauk rumahan siap pilih.",
+            address = "Jl. Gebang Lor No. 01, Gebang Putih, Sukolilo, Surabaya",
+            latitude = -7.281066,
+            longitude = 112.787850,
+            menuList = listOf(
+                CulinaryMenuItem("Nasi Rames Ayam Kecap + Sayur", "Rp 14.000"),
+                CulinaryMenuItem("Nasi Telur Balado + Orek Tempe", "Rp 11.000"),
+                CulinaryMenuItem("Ayam Bakar + Sambal Terasi", "Rp 16.000"),
+                CulinaryMenuItem("Es Teh Manis", "Rp 3.500")
             ),
             isRealtimeOsm = false
         ),
         CulinarySpot(
-            "Wizzmie Mulyosari",
-            "Kafe Nugas",
-            "Rp 10k - 25k",
-            "Mie pedas hits dengan area luas, fasilitas lengkap, dan harga ramah di kantong mahasiswa untuk nongkrong lama.",
-            "Jl. Dr. Ir. H. Soekarno, Mulyosari, Surabaya",
-            -7.2750,
-            112.7890,
-            listOf(
-                CulinaryMenuItem("Mie Manis Disko (Level 3)", "Rp 12.000"),
-                CulinaryMenuItem("Es Rainbow", "Rp 9.000"),
-                CulinaryMenuItem("Dimsum Udang Rambutan", "Rp 11.000")
-            ),
-            isRealtimeOsm = false
-        ),
-        CulinarySpot(
-            "Penyetan Cak Uban",
-            "Kuliner Malam",
-            "Rp 12k - 28k",
-            "Warung penyetan malam hari dengan sambal pencit segar yang pedas nampol dan pilihan lauk lengkap.",
-            "Jl. Raya Keputih No. 12, Surabaya",
-            -7.2860,
-            112.7990,
-            listOf(
-                CulinaryMenuItem("Ayam Goreng Sambal Pencit", "Rp 16.000"),
-                CulinaryMenuItem("Tahu Tempe Penyet", "Rp 8.000"),
+            name = "Kuliner Malam Gebang Wetan",
+            category = "Penyetan & Warung Malam",
+            priceRange = "Rp 12k - 28k",
+            description = "Deretan warung penyetan dan lalapan malam di Jl. Gebang Wetan yang ramai mahasiswa untuk makan malam cepat dan mengenyangkan.",
+            address = "Jl. Gebang Wetan, Gebang Putih, Sukolilo, Surabaya",
+            latitude = -7.282185,
+            longitude = 112.788976,
+            menuList = listOf(
+                CulinaryMenuItem("Penyetan Lele + Nasi + Lalapan", "Rp 14.000"),
+                CulinaryMenuItem("Ayam Goreng Sambal Bawang", "Rp 17.000"),
+                CulinaryMenuItem("Bebek Goreng + Sambal Korek", "Rp 24.000"),
                 CulinaryMenuItem("Es Jeruk Segar", "Rp 5.000")
             ),
             isRealtimeOsm = false
         ),
         CulinarySpot(
-            "Nasi Bebek Wachid Hasyim",
-            "Kuliner Malam",
-            "Rp 20k - 35k",
-            "Bebek goreng legendaris Surabaya berbalut bumbu hitam gurih khas dengan porsi mengenyangkan.",
-            "Jl. Kalijudan / Mulyosari, Surabaya",
-            -7.2780,
-            112.7885,
-            listOf(
-                CulinaryMenuItem("Nasi Bebek Bumbu Hitam", "Rp 25.000"),
-                CulinaryMenuItem("Es Teh Manis", "Rp 4.000")
+            name = "Kedai & Geprek Jl. Teknik Kimia",
+            category = "Makan Cepat & Kopi",
+            priceRange = "Rp 12k - 25k",
+            description = "Area kedai makan dan minuman dekat gerbang timur ITS sepanjang Jl. Teknik Kimia, cocok untuk makan siang atau beli kopi sebelum masuk kampus.",
+            address = "Jl. Teknik Kimia, Keputih, Sukolilo, Surabaya",
+            latitude = -7.282507,
+            longitude = 112.797730,
+            menuList = listOf(
+                CulinaryMenuItem("Ayam Geprek Sambal Bawang + Nasi", "Rp 15.000"),
+                CulinaryMenuItem("Nasi Telur Crispy Saus Mentega", "Rp 13.000"),
+                CulinaryMenuItem("Es Kopi Susu Gula Aren", "Rp 15.000"),
+                CulinaryMenuItem("Es Matcha Latte", "Rp 16.000")
             ),
             isRealtimeOsm = false
         ),
         CulinarySpot(
-            "The Roots Cafe Workspace",
-            "Kafe Nugas",
-            "Rp 20k - 50k",
-            "Workspace bernuansa asri dengan tanaman hijau di dekat gerbang ITS, sangat nyaman untuk diskusi kelompok.",
-            "Jl. Teknik Kimia, Keputih, Surabaya",
-            -7.2810,
-            112.7930,
-            listOf(
-                CulinaryMenuItem("Caffe Latte", "Rp 25.000"),
-                CulinaryMenuItem("Chicken Katsu Rice Bowl", "Rp 32.000"),
-                CulinaryMenuItem("French Fries", "Rp 20.000")
+            name = "Warung Tombo Luwe",
+            category = "Masakan Rumahan",
+            priceRange = "Rp 10k - 20k",
+            description = "Warung makan rumahan legendaris di Jl. Arief Rahman Hakim yang terkenal dengan sayur lodeh tewel, sayur sop, dan lauk hemat mahasiswa.",
+            address = "Jl. Arief Rahman Hakim No. 52A, Keputih, Sukolilo, Surabaya",
+            latitude = -7.290696,
+            longitude = 112.792497,
+            menuList = listOf(
+                CulinaryMenuItem("Nasi Sayur Lodeh Tewel + Telur Dadar", "Rp 12.000"),
+                CulinaryMenuItem("Nasi Sayur Sop + Dadar Jagung", "Rp 11.000"),
+                CulinaryMenuItem("Nasi Rames Botok + Tempe Goreng", "Rp 12.000"),
+                CulinaryMenuItem("Es Teh Tawar / Manis", "Rp 3.500")
             ),
             isRealtimeOsm = false
         ),
         CulinarySpot(
-            "Bundaran ITS",
-            "Semua",
-            "Gratis",
-            "Landmark ikonik kampus ITS yang dikelilingi berbagai spot jajanan dan tempat nongkrong asyik sore hari.",
-            "Kawasan Bundaran ITS Sukolilo, Surabaya",
-            -7.2815,
-            112.7935,
-            listOf(
-                CulinaryMenuItem("Jajanan Keliling / Cilok", "Rp 5.000"),
-                CulinaryMenuItem("Es Dawet / Es Teh", "Rp 5.000")
+            name = "Soto Ayam Barokah Asli Lamongan",
+            category = "Soto Lamongan",
+            priceRange = "Rp 13k - 24k",
+            description = "Warung soto ayam khas Lamongan dengan taburan koya gurih di kawasan Keputih Tegal, pilihan hangat untuk sarapan maupun makan malam.",
+            address = "Jl. Keputih Tegal No. 4, Keputih, Sukolilo, Surabaya",
+            latitude = -7.297114,
+            longitude = 112.800587,
+            menuList = listOf(
+                CulinaryMenuItem("Nasi Soto Ayam Koya", "Rp 15.000"),
+                CulinaryMenuItem("Nasi Soto Ayam + Telur Muda", "Rp 19.000"),
+                CulinaryMenuItem("Soto Jeroan Ayam", "Rp 17.000"),
+                CulinaryMenuItem("Es Jeruk / Teh Hangat", "Rp 5.000")
+            ),
+            isRealtimeOsm = false
+        ),
+        CulinarySpot(
+            name = "Wizzmie Mulyosari",
+            category = "Mie Pedas & Nongkrong",
+            priceRange = "Rp 10k - 26k",
+            description = "Gerai mie pedas populer di Jl. Raya Mulyosari dengan area duduk luas, aneka dimsum, sushi roll, dan harga ramah mahasiswa.",
+            address = "Jl. Raya Mulyosari, Kalisari, Mulyorejo, Surabaya",
+            latitude = -7.274164,
+            longitude = 112.797762,
+            menuList = listOf(
+                CulinaryMenuItem("Mie Goyang / Mie Disko", "Rp 11.500"),
+                CulinaryMenuItem("Dimsum Udang Rambutan", "Rp 11.000"),
+                CulinaryMenuItem("Chicken Teriyaki Sushi Roll", "Rp 13.000"),
+                CulinaryMenuItem("Es Genderuwo / Es Teh", "Rp 9.500")
+            ),
+            isRealtimeOsm = false
+        ),
+        CulinarySpot(
+            name = "Warung Sasak Mulyosari",
+            category = "Masakan Nusantara",
+            priceRange = "Rp 18k - 35k",
+            description = "Rumah makan khas Lombok di koridor Mulyosari Tengah yang terkenal dengan olahan ayam suwir pedas dan bumbu rempah kuat.",
+            address = "Jl. Raya Mulyosari No. 142, Kalisari, Mulyorejo, Surabaya",
+            latitude = -7.265200,
+            longitude = 112.801000,
+            menuList = listOf(
+                CulinaryMenuItem("Nasi Balap Puyung Ayam Suwir", "Rp 22.000"),
+                CulinaryMenuItem("Ayam Bakar Taliwang", "Rp 28.000"),
+                CulinaryMenuItem("Plecing Kangkung", "Rp 12.000"),
+                CulinaryMenuItem("Es Jeruk Nipis", "Rp 7.000")
+            ),
+            isRealtimeOsm = false
+        ),
+        CulinarySpot(
+            name = "Laoban Mulyosari (by Uncle Osh)",
+            category = "Kopitiam & Kafe",
+            priceRange = "Rp 15k - 38k",
+            description = "Kopitiam bernuansa klasik di Mulyosari yang cocok untuk sarapan, nongkrong, maupun mengerjakan tugas dengan sajian roti bakar kaya dan kopi tarik.",
+            address = "Jl. Raya Mulyosari No. 166, Kalisari, Mulyorejo, Surabaya",
+            latitude = -7.264041,
+            longitude = 112.801534,
+            menuList = listOf(
+                CulinaryMenuItem("Kaya Butter Toast", "Rp 18.000"),
+                CulinaryMenuItem("Mie Singapore", "Rp 26.000"),
+                CulinaryMenuItem("Dimsum Ayam Kukus", "Rp 19.000"),
+                CulinaryMenuItem("Kopi Tarik / Kopi O", "Rp 16.000")
             ),
             isRealtimeOsm = false
         )

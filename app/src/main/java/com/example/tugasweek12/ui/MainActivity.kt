@@ -1,6 +1,9 @@
 package com.example.tugasweek12.ui
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -60,6 +63,8 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.max
 
@@ -91,8 +96,11 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     // GPS Tab Views
     private lateinit var tvGpsTabStatus: TextView
+    private lateinit var tvGpsTrackingDetail: TextView
     private lateinit var etLatitude: EditText
     private lateinit var etLongitude: EditText
+    private lateinit var btnCopyCoordinates: Button
+    private lateinit var btnCenterFromGps: Button
     private lateinit var etMinTime: EditText
     private lateinit var etMinDistance: EditText
     private lateinit var btnStart: Button
@@ -101,6 +109,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private lateinit var tvLightStatus: TextView
     private lateinit var tvLightCategoryBadge: TextView
     private lateinit var tvLightFallbackNote: TextView
+    private var lastGpsUpdateTime: String? = null
 
     // Culinary Tab Views
     private lateinit var tvCulinarySummary: TextView
@@ -280,8 +289,11 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private fun bindGpsTabViews() {
         tvGpsTabStatus = viewGps.findViewById(R.id.tvGpsTabStatus)
+        tvGpsTrackingDetail = viewGps.findViewById(R.id.tvGpsTrackingDetail)
         etLatitude = viewGps.findViewById(R.id.etLatitude)
         etLongitude = viewGps.findViewById(R.id.etLongitude)
+        btnCopyCoordinates = viewGps.findViewById(R.id.btnCopyCoordinates)
+        btnCenterFromGps = viewGps.findViewById(R.id.btnCenterFromGps)
         etMinTime = viewGps.findViewById(R.id.etMinTime)
         etMinDistance = viewGps.findViewById(R.id.etMinDistance)
         btnStart = viewGps.findViewById(R.id.btnStart)
@@ -331,6 +343,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
             stopGpsTracking()
             finishAffinity()
         }
+        btnCopyCoordinates.setOnClickListener { copyCurrentCoordinates() }
+        btnCenterFromGps.setOnClickListener { centerMapFromGpsTab() }
         btnClearRoute.setOnClickListener { clearCurrentRoute() }
 
         val fetchOsmAction = {
@@ -555,17 +569,65 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private fun updateGpsStatusBadges(active: Boolean) {
         if (active) {
             val hasFix = lastLocation != null
-            tvGpsStatus.text = if (hasFix) "GPS: Aktif" else "GPS: Mencari..."
+            tvGpsStatus.text = if (hasFix) "GPS: Aktif" else "GPS: Menunggu..."
             tvGpsStatus.setBackgroundResource(R.drawable.bg_badge_primary)
-            tvGpsTabStatus.text = if (hasFix) "Aktif" else "Mencari Sinyal"
+            tvGpsTabStatus.text = if (hasFix) "GPS Aktif" else "Menunggu Sinyal"
             tvGpsTabStatus.setBackgroundResource(R.drawable.bg_badge_primary)
+
+            tvGpsTrackingDetail.text = if (hasFix) {
+                val timeNote = lastGpsUpdateTime?.let { " ($it)" } ?: ""
+                "GPS Aktif — Koordinat diperbarui$timeNote."
+            } else {
+                "Menunggu sinyal GPS... Pastikan lokasi perangkat aktif dan berada di area terbuka."
+            }
         } else {
             tvGpsStatus.text = "GPS: Nonaktif"
             tvGpsStatus.setBackgroundResource(R.drawable.bg_badge_accent)
-            tvGpsTabStatus.text = "Nonaktif"
+            tvGpsTabStatus.text = "GPS Dihentikan"
             tvGpsTabStatus.setBackgroundResource(R.drawable.bg_badge_accent)
+
+            tvGpsTrackingDetail.text = if (lastLocation != null) {
+                "GPS Dihentikan — Menampilkan koordinat terakhir yang tersimpan."
+            } else {
+                "GPS Dihentikan — Tekan Start di bawah untuk mulai melacak posisi."
+            }
         }
         updateAiContextCard()
+    }
+
+    private fun copyCurrentCoordinates() {
+        val loc = lastLocation
+        if (loc == null) {
+            Toast.makeText(
+                this,
+                "Koordinat GPS belum tersedia. Tekan Start untuk mendapatkan posisi Anda.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        val coordText = String.format(Locale.US, "%.6f, %.6f", loc.latitude, loc.longitude)
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Koordinat LokaRasa", coordText))
+        Toast.makeText(this, "Koordinat disalin: $coordText", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun centerMapFromGpsTab() {
+        val loc = lastLocation
+        bottomNav.selectedItemId = R.id.nav_map
+        if (loc != null) {
+            val geoPoint = GeoPoint(loc.latitude, loc.longitude)
+            mapView.controller.animateTo(geoPoint)
+            mapView.controller.setZoom(17.0)
+            Toast.makeText(this, "Peta dipusatkan ke posisi GPS Anda.", Toast.LENGTH_SHORT).show()
+        } else {
+            mapView.controller.animateTo(GeoPoint(defaultItsLocation.latitude, defaultItsLocation.longitude))
+            mapView.controller.setZoom(16.0)
+            Toast.makeText(
+                this,
+                "GPS belum terkunci; peta dipusatkan ke area Kampus ITS.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun updateCulinarySummary() {
@@ -665,7 +727,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         btnFetchOsmCulinary.isEnabled = false
         Toast.makeText(this, "Mencari tempat kuliner real-time dari Overpass API...", Toast.LENGTH_SHORT).show()
 
-        NearbyPlaceService.fetchRealtimeSpots(lat, lon) { realtimeList ->
+        NearbyPlaceService.fetchRealtimeSpots(lat, lon) { realtimeList, errorMsg ->
             mainHandler.post {
                 progressCulinary.visibility = View.GONE
                 btnFetchOsmMap.isEnabled = true
@@ -674,7 +736,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 if (realtimeList.isNotEmpty()) {
                     var addedCount = 0
                     for (rt in realtimeList) {
-                        if (allCulinarySpots.none { it.name.equals(rt.name, ignoreCase = true) }) {
+                        val isDuplicate = allCulinarySpots.any { existing ->
+                            if (existing.name.equals(rt.name, ignoreCase = true)) {
+                                true
+                            } else {
+                                val distResults = FloatArray(1)
+                                Location.distanceBetween(
+                                    existing.latitude,
+                                    existing.longitude,
+                                    rt.latitude,
+                                    rt.longitude,
+                                    distResults
+                                )
+                                distResults[0] < 25f && existing.name.contains(rt.name, ignoreCase = true)
+                            }
+                        }
+                        if (!isDuplicate) {
                             allCulinarySpots.add(rt)
                             addedCount++
                         }
@@ -686,11 +763,16 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     updateAiContextCard()
                     Toast.makeText(
                         this,
-                        "Berhasil memuat $addedCount tempat baru (total ${realtimeList.size} hasil OSM).",
+                        "Berhasil memuat $addedCount tempat nyata baru dari OSM (total ${realtimeList.size} titik ditemukan).",
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
-                    Toast.makeText(this, "Tidak ada tempat real-time baru di sekitar radius ini.", Toast.LENGTH_SHORT).show()
+                    val info = if (!errorMsg.isNullOrBlank()) {
+                        "Gagal mengambil data OSM ($errorMsg). Menampilkan daftar kuliner nyata lokal."
+                    } else {
+                        "Tidak ada tempat kuliner OSM baru di sekitar radius ini."
+                    }
+                    Toast.makeText(this, info, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -734,24 +816,29 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
         val timeStr = etMinTime.text.toString().trim()
         val distStr = etMinDistance.text.toString().trim()
-        val minTimeMs = timeStr.toLongOrNull()?.coerceAtLeast(500L) ?: 3000L
-        val minDistanceM = distStr.toFloatOrNull()?.coerceAtLeast(0f) ?: 5f
+        val minTimeMs = timeStr.toLongOrNull()?.coerceAtLeast(500L) ?: 5000L
+        val minDistanceM = distStr.toFloatOrNull()?.coerceAtLeast(0f) ?: 10f
 
         try {
-            val provider = if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                LocationManager.GPS_PROVIDER
-            } else {
-                LocationManager.NETWORK_PROVIDER
+            val gpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+            val networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+
+            if (gpsEnabled) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, minTimeMs, minDistanceM, this)
+            }
+            if (networkEnabled) {
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, minTimeMs, minDistanceM, this)
             }
 
-            locationManager.requestLocationUpdates(provider, minTimeMs, minDistanceM, this)
             isGpsTrackingActive = true
             updateGpsStatusBadges(active = true)
 
             // Seed immediately from lastKnownLocation if available while waiting for fresh update
-            val cached = locationManager.getLastKnownLocation(provider)
-            if (cached != null && lastLocation == null) {
-                onLocationChanged(cached)
+            val cachedGps = if (gpsEnabled) locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER) else null
+            val cachedNet = if (networkEnabled) locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) else null
+            val initialFix = cachedGps ?: cachedNet
+            if (initialFix != null) {
+                onLocationChanged(initialFix)
             }
 
             Toast.makeText(this, "Tracking GPS aktif & berjalan...", Toast.LENGTH_SHORT).show()
@@ -773,6 +860,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         lastLocation = location
+        lastGpsUpdateTime = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
         val lat = location.latitude
         val lon = location.longitude
 
