@@ -11,7 +11,9 @@ val localProperties = Properties().apply {
         load(file.inputStream())
     }
 }
-val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
+val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY", "").trim()
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 
 android {
     namespace = "com.example.tugasweek12"
@@ -49,9 +51,11 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("androidx.cardview:cardview:1.0.0")
 
     // OpenStreetMap (OSMdroid)
     implementation(libs.osmdroid.android)

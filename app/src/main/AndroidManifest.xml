@@ -32,7 +32,8 @@
         <activity
             android:name=".ui.MainActivity"
             android:exported="false"
-            android:theme="@style/Theme.TugasWeek12" />
+            android:theme="@style/Theme.TugasWeek12"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

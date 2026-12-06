@@ -2,18 +2,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_map"
-        android:icon="@android:drawable/ic_menu_mapmode"
+        android:icon="@drawable/ic_map"
         android:title="Peta" />
     <item
         android:id="@+id/nav_gps"
-        android:icon="@android:drawable/ic_menu_compass"
+        android:icon="@drawable/ic_gps"
         android:title="GPS" />
     <item
         android:id="@+id/nav_culinary"
-        android:icon="@android:drawable/ic_menu_agenda"
+        android:icon="@drawable/ic_restaurant"
         android:title="Kuliner" />
     <item
         android:id="@+id/nav_ai"
-        android:icon="@android:drawable/ic_menu_manage"
+        android:icon="@drawable/ic_ai"
         android:title="LokaRasa AI" />
 </menu>

@@ -1,40 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/bg_screen"
-    android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🍜 Kuliner &amp; Real-Time OSM"
-        android:textColor="@color/color_primary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="4dp" />
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Daftar kuliner kurasi ITS serta titik restoran/kafe real-time di sekitar GPS Anda."
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="4dp"
+        android:text="Katalog Kuliner"
+        android:textColor="@color/color_primary"
+        android:textSize="22sp"
+        android:textStyle="bold" />
 
-    <Button
+    <TextView
+        android:id="@+id/tvCulinarySummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="Tempat kuliner kurasi sekitar ITS Surabaya &amp; data real-time Overpass API, diurutkan dari posisi Anda."
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnFetchOsmCulinary"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="🔍 Cari Tempat Kuliner Sekitar (Overpass API)"
-        android:backgroundTint="@color/color_primary"
+        android:layout_height="48dp"
+        android:layout_marginBottom="10dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Cari Tempat Sekitar (Overpass API)"
+        android:textAllCaps="false"
         android:textColor="@color/white"
-        android:layout_marginBottom="12dp" />
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/color_primary"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_search"
+        app:iconSize="18dp"
+        app:iconTint="@color/white" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressCulinary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:indicatorColor="@color/color_accent"
+        app:trackColor="@color/border_color" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCulinary"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
 
 </LinearLayout>
