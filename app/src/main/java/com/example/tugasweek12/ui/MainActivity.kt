@@ -340,8 +340,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         btnStart.setOnClickListener { startGpsTracking() }
         btnStop.setOnClickListener { stopGpsTracking() }
         btnTutup.setOnClickListener {
-            stopGpsTracking()
-            finishAffinity()
+            showExitConfirmationDialog()
         }
         btnCopyCoordinates.setOnClickListener { copyCurrentCoordinates() }
         btnCenterFromGps.setOnClickListener { centerMapFromGpsTab() }
@@ -1006,14 +1005,26 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
         val tvName: TextView = view.findViewById(R.id.tvDetailName)
         val tvCategory: TextView = view.findViewById(R.id.tvDetailCategory)
+        val tvDistance: TextView = view.findViewById(R.id.tvDetailDistance)
         val tvDesc: TextView = view.findViewById(R.id.tvDetailDesc)
         val tvAddress: TextView = view.findViewById(R.id.tvDetailAddress)
         val rvMenu: RecyclerView = view.findViewById(R.id.rvMenu)
         val btnRoute: Button = view.findViewById(R.id.btnDetailRoute)
+        val btnAskAi: Button = view.findViewById(R.id.btnDetailAskAi)
         val btnClose: Button = view.findViewById(R.id.btnDetailClose)
 
         tvName.text = spot.name
         tvCategory.text = "${spot.category}  •  ${spot.priceRange}"
+        tvDistance.text = if (spot.distanceMeters >= 0f) {
+            val formattedDist = if (spot.distanceMeters < 1000f) {
+                "${spot.distanceMeters.toInt()} m"
+            } else {
+                String.format(Locale.getDefault(), "%.2f km", spot.distanceMeters / 1000.0)
+            }
+            "Jarak dari posisi Anda: $formattedDist"
+        } else {
+            "Jarak dari posisi Anda: Menghitung..."
+        }
         tvDesc.text = spot.description
         tvAddress.text = "Alamat: ${spot.address}"
 
@@ -1026,10 +1037,36 @@ class MainActivity : AppCompatActivity(), LocationListener {
             drawRouteToSpot(spot)
         }
 
+        btnAskAi.setOnClickListener {
+            dialog.dismiss()
+            selectedSpot = spot
+            updateAiContextCard()
+            bottomNav.selectedItemId = R.id.nav_ai
+            val question = "Jelaskan rekomendasi menu terbaik di ${spot.name}, kecocokannya dengan kondisi cahaya saat ini, dan saran rutenya dari posisi saya."
+            etUserPrompt.setText(question)
+            etUserPrompt.setSelection(question.length)
+            if (!isAiRequestRunning) {
+                sendAiQuery()
+            }
+        }
+
         btnClose.setOnClickListener { dialog.dismiss() }
 
         dialog.setContentView(view)
         dialog.show()
+    }
+
+    private fun showExitConfirmationDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Tutup Aplikasi LokaRasa?")
+            .setMessage("Pelacakan GPS (LocationManager) dan sensor cahaya akan dihentikan sebelum aplikasi ditutup.")
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Ya, Tutup") { _, _ ->
+                stopGpsTracking()
+                lightSensorHelper.unregister()
+                finishAffinity()
+            }
+            .show()
     }
 
     override fun onProviderEnabled(provider: String) {

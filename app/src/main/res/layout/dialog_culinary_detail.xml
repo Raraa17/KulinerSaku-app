@@ -34,10 +34,23 @@
             android:id="@+id/tvDetailCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="6dp"
             android:text="Kategori • Harga"
             android:textColor="@color/color_accent"
             android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailDistance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card_subtle"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:text="Jarak dari posisi Anda: Menghitung..."
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -85,7 +98,7 @@
             android:layout_marginBottom="8dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Tampilkan Rute ke Sini"
+            android:text="Lihat Rute"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="14sp"
@@ -93,6 +106,24 @@
             app:backgroundTint="@color/color_accent"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_route"
+            app:iconSize="18dp"
+            app:iconTint="@color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailAskAi"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Tanya AI Soal Tempat Ini"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/color_primary"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_ai"
             app:iconSize="18dp"
             app:iconTint="@color/white" />
 

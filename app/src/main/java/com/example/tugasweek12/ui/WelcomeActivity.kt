@@ -11,11 +11,12 @@ class WelcomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_welcome)
 
-        val btnStartExplore = findViewById<Button>(R.id.btnStartExplore)
-        btnStartExplore.setOnClickListener {
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
+        val openMainAction = {
+            startActivity(Intent(this, MainActivity::class.java))
             finish()
         }
+
+        findViewById<Button>(R.id.btnStartExplore).setOnClickListener { openMainAction() }
+        findViewById<Button>(R.id.btnSkipWelcome).setOnClickListener { openMainAction() }
     }
 }
