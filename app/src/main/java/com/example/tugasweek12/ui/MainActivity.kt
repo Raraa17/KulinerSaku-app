@@ -1,14 +1,9 @@
 package com.example.tugasweek12.ui
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Typeface
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -17,26 +12,26 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.StyleSpan
 import android.util.Base64
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.LinearLayout
+import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.example.tugasweek12.CulinaryAdapter
 import com.example.tugasweek12.R
 import com.example.tugasweek12.ai.GeminiAssistantService
@@ -46,27 +41,16 @@ import com.example.tugasweek12.data.OsrmRoutingService
 import com.example.tugasweek12.model.CulinarySpot
 import com.example.tugasweek12.model.RouteInfo
 import com.example.tugasweek12.sensor.LightSensorHelper
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.card.MaterialCardView
-import com.google.android.material.chip.Chip
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.io.InputStream
 import java.util.Locale
-import kotlin.math.max
 
 class MainActivity : AppCompatActivity(), LocationListener {
 
@@ -82,69 +66,37 @@ class MainActivity : AppCompatActivity(), LocationListener {
     // Map Tab Views
     private lateinit var mapView: MapView
     private lateinit var tvGpsStatus: TextView
-    private lateinit var tvMapLightStatus: TextView
     private lateinit var btnClearRoute: Button
     private lateinit var btnFetchOsmMap: Button
     private lateinit var fabCenter: FloatingActionButton
-    private lateinit var cardMapInfo: MaterialCardView
-    private lateinit var tvMapInfoTitle: TextView
-    private lateinit var tvMapInfoMeta: TextView
-    private lateinit var tvMapInfoRouteDetail: TextView
-    private lateinit var btnMapInfoDetail: Button
-    private lateinit var btnMapInfoRoute: Button
-    private lateinit var btnMapInfoClose: ImageButton
 
     // GPS Tab Views
-    private lateinit var tvGpsTabStatus: TextView
-    private lateinit var tvGpsTrackingDetail: TextView
     private lateinit var etLatitude: EditText
     private lateinit var etLongitude: EditText
-    private lateinit var btnCopyCoordinates: Button
-    private lateinit var btnCenterFromGps: Button
     private lateinit var etMinTime: EditText
     private lateinit var etMinDistance: EditText
     private lateinit var btnStart: Button
     private lateinit var btnStop: Button
     private lateinit var btnTutup: Button
     private lateinit var tvLightStatus: TextView
-    private lateinit var tvLightCategoryBadge: TextView
-    private lateinit var tvLightFallbackNote: TextView
-    private var lastGpsUpdateTime: String? = null
 
     // Culinary Tab Views
-    private lateinit var tvCulinarySummary: TextView
     private lateinit var btnFetchOsmCulinary: Button
-    private lateinit var progressCulinary: LinearProgressIndicator
     private lateinit var rvCulinary: RecyclerView
 
     // AI Tab Views
-    private lateinit var tvAiContextGps: TextView
-    private lateinit var tvAiContextLight: TextView
-    private lateinit var tvAiContextNearest: TextView
-    private lateinit var tvAiContextSelected: TextView
-    private lateinit var chipPromptLight: Chip
-    private lateinit var chipPromptBudget: Chip
-    private lateinit var chipPromptCafe: Chip
-    private lateinit var chipPromptMenu: Chip
     private lateinit var etUserPrompt: EditText
     private lateinit var btnPickImage: Button
     private lateinit var btnSendAi: Button
-    private lateinit var layoutImagePreview: LinearLayout
-    private lateinit var ivSelectedPhoto: ImageView
     private lateinit var tvImageStatus: TextView
-    private lateinit var btnRemoveImage: ImageButton
-    private lateinit var progressAi: LinearProgressIndicator
     private lateinit var tvAiResponse: TextView
 
     private lateinit var locationManager: LocationManager
     private lateinit var lightSensorHelper: LightSensorHelper
     private var userMarker: Marker? = null
     private var lastLocation: Location? = null
-    private var isGpsTrackingActive = false
     private var currentRoutePolyline: Polyline? = null
-    private var selectedSpot: CulinarySpot? = null
     private var selectedImageBase64: String? = null
-    private var isAiRequestRunning = false
 
     private val defaultItsLocation = Location(LocationManager.GPS_PROVIDER).apply {
         latitude = -7.2823
@@ -153,30 +105,35 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private val allCulinarySpots = mutableListOf<CulinarySpot>()
     private lateinit var culinaryAdapter: CulinaryAdapter
-    private val mainHandler = Handler(Looper.getMainLooper())
 
-    private val imagePickerLauncher =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            uri?.let { handleSelectedImageUri(it) }
+    private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        uri?.let {
+            try {
+                val inputStream: InputStream? = contentResolver.openInputStream(it)
+                val bytes = inputStream?.readBytes()
+                inputStream?.close()
+                if (bytes != null) {
+                    selectedImageBase64 = Base64.encodeToString(bytes, Base64.DEFAULT)
+                    tvImageStatus.text = "📷 Foto berhasil dipilih & siap dianalisis AI."
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(this, "Gagal memuat foto: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
-
-    private val cameraPreviewLauncher =
-        registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
-            bitmap?.let { handleCapturedBitmap(it) }
-        }
+    }
 
     companion object {
         private const val LOCATION_PERMISSION_REQUEST_CODE = 100
-        private const val MAX_IMAGE_DIM_PX = 1024
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. OSMdroid Configuration MUST run before setContentView
+        // 1. OSMdroid Configuration (Must be before setContentView with valid unique User-Agent)
         val prefs = getSharedPreferences("osmdroid", MODE_PRIVATE)
         Configuration.getInstance().load(applicationContext, prefs)
-        Configuration.getInstance().userAgentValue = "LokaRasaITS/1.0 (Android; ITS Final Project)"
+        Configuration.getInstance().userAgentValue = "KulinerSakuAndroid/1.0 (com.example.kulinersaku)"
         Configuration.getInstance().osmdroidBasePath = File(applicationContext.filesDir, "osmdroid")
         Configuration.getInstance().osmdroidTileCache = File(applicationContext.filesDir, "osmdroid/tiles")
 
@@ -185,32 +142,61 @@ class MainActivity : AppCompatActivity(), LocationListener {
         bottomNav = findViewById(R.id.bottomNav)
         tabContainer = findViewById(R.id.tabContainer)
 
-        // Inflate 4 tabs and attach once so MapView & tab states persist smoothly
+        // Inflate 4 tabs
         viewMap = layoutInflater.inflate(R.layout.tab_map, tabContainer, false)
         viewGps = layoutInflater.inflate(R.layout.tab_gps, tabContainer, false)
         viewCulinary = layoutInflater.inflate(R.layout.tab_culinary, tabContainer, false)
         viewAi = layoutInflater.inflate(R.layout.tab_ai, tabContainer, false)
 
-        tabContainer.addView(viewMap)
-        tabContainer.addView(viewGps)
-        tabContainer.addView(viewCulinary)
-        tabContainer.addView(viewAi)
+        // Initialize Map Tab
+        mapView = viewMap.findViewById(R.id.mapView)
+        tvGpsStatus = viewMap.findViewById(R.id.tvGpsStatus)
+        btnClearRoute = viewMap.findViewById(R.id.btnClearRoute)
+        btnFetchOsmMap = viewMap.findViewById(R.id.btnFetchOsmMap)
+        fabCenter = viewMap.findViewById(R.id.fabCenter)
 
-        bindMapTabViews()
-        bindGpsTabViews()
-        bindCulinaryTabViews()
-        bindAiTabViews()
+        // Handle System Status Bar Inset for GPS Status Badge
+        ViewCompat.setOnApplyWindowInsetsListener(tvGpsStatus) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val params = v.layoutParams as RelativeLayout.LayoutParams
+            params.topMargin = systemBars.top + 20
+            v.layoutParams = params
+            insets
+        }
+
+        // Initialize GPS Tab
+        etLatitude = viewGps.findViewById(R.id.etLatitude)
+        etLongitude = viewGps.findViewById(R.id.etLongitude)
+        etMinTime = viewGps.findViewById(R.id.etMinTime)
+        etMinDistance = viewGps.findViewById(R.id.etMinDistance)
+        btnStart = viewGps.findViewById(R.id.btnStart)
+        btnStop = viewGps.findViewById(R.id.btnStop)
+        btnTutup = viewGps.findViewById(R.id.btnTutup)
+        tvLightStatus = viewGps.findViewById(R.id.tvLightStatus)
+
+        // Initialize Culinary Tab
+        btnFetchOsmCulinary = viewCulinary.findViewById(R.id.btnFetchOsmCulinary)
+        rvCulinary = viewCulinary.findViewById(R.id.rvCulinary)
+
+        // Initialize AI Tab
+        etUserPrompt = viewAi.findViewById(R.id.etUserPrompt)
+        btnPickImage = viewAi.findViewById(R.id.btnPickImage)
+        btnSendAi = viewAi.findViewById(R.id.btnSendAi)
+        tvImageStatus = viewAi.findViewById(R.id.tvImageStatus)
+        tvAiResponse = viewAi.findViewById(R.id.tvAiResponse)
 
         locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 
-        // Setup Light Sensor Helper (with safe fallback when hardware sensor is missing)
+        // Setup Light Sensor Helper
         lightSensorHelper = LightSensorHelper(this) { lux, category ->
-            updateLightSensorUi(lux, category, lightSensorHelper.isUsingFallback)
+            tvLightStatus.text = String.format(Locale.getDefault(), "Intensitas: %.1f lux (%s)", lux, category)
         }
 
-        // Setup Map View with standard OpenStreetMap MAPNIK tiles
+        // Setup Map View (MAPNIK with data connection enabled)
         mapView.setTileSource(TileSourceFactory.MAPNIK)
+        mapView.setUseDataConnection(true)
         mapView.setMultiTouchControls(true)
+        mapView.tileProvider.clearTileCache()
         mapView.controller.setZoom(16.0)
         mapView.controller.setCenter(GeoPoint(defaultItsLocation.latitude, defaultItsLocation.longitude))
 
@@ -221,14 +207,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
         rvCulinary.layoutManager = LinearLayoutManager(this)
         culinaryAdapter = CulinaryAdapter(
             allCulinarySpots,
-            onDetailClick = { spot ->
-                selectedSpot = spot
-                updateAiContextCard()
-                showDetailBottomSheet(spot)
-            },
-            onRouteClick = { spot ->
-                selectedSpot = spot
-                updateAiContextCard()
+            onDetailClick = { spot: CulinarySpot -> showDetailBottomSheet(spot) },
+            onRouteClick = { spot: CulinarySpot ->
                 bottomNav.selectedItemId = R.id.nav_map
                 drawRouteToSpot(spot)
             }
@@ -236,114 +216,26 @@ class MainActivity : AppCompatActivity(), LocationListener {
         rvCulinary.adapter = culinaryAdapter
 
         refreshMapMarkers()
-        updateDistances(defaultItsLocation)
-        updateGpsStatusBadges(active = false)
-        updateCulinarySummary()
-        updateAiContextCard()
         checkLocationPermission()
+        updateDistances(defaultItsLocation)
 
-        // Default tab: Map
+        // Switch default tab to Map
         switchTab(viewMap)
 
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_map -> {
-                    switchTab(viewMap)
-                    true
-                }
-                R.id.nav_gps -> {
-                    switchTab(viewGps)
-                    true
-                }
-                R.id.nav_culinary -> {
-                    switchTab(viewCulinary)
-                    true
-                }
-                R.id.nav_ai -> {
-                    updateAiContextCard()
-                    switchTab(viewAi)
-                    true
-                }
+                R.id.nav_map -> { switchTab(viewMap); true }
+                R.id.nav_gps -> { switchTab(viewGps); true }
+                R.id.nav_culinary -> { switchTab(viewCulinary); true }
+                R.id.nav_ai -> { switchTab(viewAi); true }
                 else -> false
             }
         }
 
-        setupListeners()
-    }
-
-    private fun bindMapTabViews() {
-        mapView = viewMap.findViewById(R.id.mapView)
-        tvGpsStatus = viewMap.findViewById(R.id.tvGpsStatus)
-        tvMapLightStatus = viewMap.findViewById(R.id.tvMapLightStatus)
-        btnClearRoute = viewMap.findViewById(R.id.btnClearRoute)
-        btnFetchOsmMap = viewMap.findViewById(R.id.btnFetchOsmMap)
-        fabCenter = viewMap.findViewById(R.id.fabCenter)
-        cardMapInfo = viewMap.findViewById(R.id.cardMapInfo)
-        tvMapInfoTitle = viewMap.findViewById(R.id.tvMapInfoTitle)
-        tvMapInfoMeta = viewMap.findViewById(R.id.tvMapInfoMeta)
-        tvMapInfoRouteDetail = viewMap.findViewById(R.id.tvMapInfoRouteDetail)
-        btnMapInfoDetail = viewMap.findViewById(R.id.btnMapInfoDetail)
-        btnMapInfoRoute = viewMap.findViewById(R.id.btnMapInfoRoute)
-        btnMapInfoClose = viewMap.findViewById(R.id.btnMapInfoClose)
-    }
-
-    private fun bindGpsTabViews() {
-        tvGpsTabStatus = viewGps.findViewById(R.id.tvGpsTabStatus)
-        tvGpsTrackingDetail = viewGps.findViewById(R.id.tvGpsTrackingDetail)
-        etLatitude = viewGps.findViewById(R.id.etLatitude)
-        etLongitude = viewGps.findViewById(R.id.etLongitude)
-        btnCopyCoordinates = viewGps.findViewById(R.id.btnCopyCoordinates)
-        btnCenterFromGps = viewGps.findViewById(R.id.btnCenterFromGps)
-        etMinTime = viewGps.findViewById(R.id.etMinTime)
-        etMinDistance = viewGps.findViewById(R.id.etMinDistance)
-        btnStart = viewGps.findViewById(R.id.btnStart)
-        btnStop = viewGps.findViewById(R.id.btnStop)
-        btnTutup = viewGps.findViewById(R.id.btnTutup)
-        tvLightStatus = viewGps.findViewById(R.id.tvLightStatus)
-        tvLightCategoryBadge = viewGps.findViewById(R.id.tvLightCategoryBadge)
-        tvLightFallbackNote = viewGps.findViewById(R.id.tvLightFallbackNote)
-    }
-
-    private fun bindCulinaryTabViews() {
-        tvCulinarySummary = viewCulinary.findViewById(R.id.tvCulinarySummary)
-        btnFetchOsmCulinary = viewCulinary.findViewById(R.id.btnFetchOsmCulinary)
-        progressCulinary = viewCulinary.findViewById(R.id.progressCulinary)
-        rvCulinary = viewCulinary.findViewById(R.id.rvCulinary)
-    }
-
-    private fun bindAiTabViews() {
-        tvAiContextGps = viewAi.findViewById(R.id.tvAiContextGps)
-        tvAiContextLight = viewAi.findViewById(R.id.tvAiContextLight)
-        tvAiContextNearest = viewAi.findViewById(R.id.tvAiContextNearest)
-        tvAiContextSelected = viewAi.findViewById(R.id.tvAiContextSelected)
-        chipPromptLight = viewAi.findViewById(R.id.chipPromptLight)
-        chipPromptBudget = viewAi.findViewById(R.id.chipPromptBudget)
-        chipPromptCafe = viewAi.findViewById(R.id.chipPromptCafe)
-        chipPromptMenu = viewAi.findViewById(R.id.chipPromptMenu)
-        etUserPrompt = viewAi.findViewById(R.id.etUserPrompt)
-        btnPickImage = viewAi.findViewById(R.id.btnPickImage)
-        btnSendAi = viewAi.findViewById(R.id.btnSendAi)
-        layoutImagePreview = viewAi.findViewById(R.id.layoutImagePreview)
-        ivSelectedPhoto = viewAi.findViewById(R.id.ivSelectedPhoto)
-        tvImageStatus = viewAi.findViewById(R.id.tvImageStatus)
-        btnRemoveImage = viewAi.findViewById(R.id.btnRemoveImage)
-        progressAi = viewAi.findViewById(R.id.progressAi)
-        tvAiResponse = viewAi.findViewById(R.id.tvAiResponse)
-
-        if (!GeminiAssistantService.isApiKeyConfigured()) {
-            tvAiResponse.text =
-                "API Key Gemini belum diatur di local.properties (GEMINI_API_KEY). Tambahkan kunci terlebih dahulu untuk mencoba fitur LokaRasa AI."
-        }
-    }
-
-    private fun setupListeners() {
+        // Action Listeners
         btnStart.setOnClickListener { startGpsTracking() }
         btnStop.setOnClickListener { stopGpsTracking() }
-        btnTutup.setOnClickListener {
-            showExitConfirmationDialog()
-        }
-        btnCopyCoordinates.setOnClickListener { copyCurrentCoordinates() }
-        btnCenterFromGps.setOnClickListener { centerMapFromGpsTab() }
+        btnTutup.setOnClickListener { stopGpsTracking(); finishAffinity() }
         btnClearRoute.setOnClickListener { clearCurrentRoute() }
 
         val fetchOsmAction = {
@@ -356,325 +248,64 @@ class MainActivity : AppCompatActivity(), LocationListener {
         fabCenter.setOnClickListener {
             val loc = lastLocation ?: defaultItsLocation
             mapView.controller.animateTo(GeoPoint(loc.latitude, loc.longitude))
-            mapView.controller.setZoom(16.5)
             Toast.makeText(this, "Memusatkan peta ke posisi GPS", Toast.LENGTH_SHORT).show()
         }
 
-        btnMapInfoClose.setOnClickListener {
-            cardMapInfo.visibility = View.GONE
-        }
-        btnMapInfoDetail.setOnClickListener {
-            selectedSpot?.let { showDetailBottomSheet(it) }
-        }
-        btnMapInfoRoute.setOnClickListener {
-            selectedSpot?.let { drawRouteToSpot(it) }
+        btnPickImage.setOnClickListener {
+            imagePickerLauncher.launch("image/*")
         }
 
-        // AI Quick Prompt Chips
-        chipPromptLight.setOnClickListener {
-            applyQuickPrompt("Rekomendasikan tempat kuliner terdekat yang paling cocok dengan kondisi cahaya & lokasi saya saat ini.")
-        }
-        chipPromptBudget.setOnClickListener {
-            applyQuickPrompt("Saya cari makanan hemat di bawah Rp 20.000 yang dekat dari lokasi sekarang.")
-        }
-        chipPromptCafe.setOnClickListener {
-            applyQuickPrompt("Rekomendasikan kafe terdekat yang nyaman untuk nugas beserta menu andalannya.")
-        }
-        chipPromptMenu.setOnClickListener {
-            val targetName = selectedSpot?.name
-            val prompt = if (targetName != null) {
-                "Menu apa yang paling direkomendasikan di $targetName dan bagaimana rutenya dari posisi saya?"
-            } else {
-                "Sebutkan menu andalan terbaik dari tempat kuliner terdekat di sekitar saya."
+        btnSendAi.setOnClickListener {
+            val prompt = etUserPrompt.text.toString().trim()
+            if (prompt.isEmpty() && selectedImageBase64 == null) {
+                Toast.makeText(this, "Masukkan pertanyaan atau pilih foto terlebih dahulu.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-            applyQuickPrompt(prompt)
-        }
+            tvAiResponse.text = "🤖 LokaRasa AI sedang menganalisis lokasi & sensor cahaya..."
+            btnSendAi.isEnabled = false
 
-        btnPickImage.setOnClickListener { showImageSourceChooser() }
-        btnRemoveImage.setOnClickListener {
-            selectedImageBase64 = null
-            ivSelectedPhoto.setImageDrawable(null)
-            layoutImagePreview.visibility = View.GONE
-        }
+            val currentLoc = lastLocation
+            val isGpsActive = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) || locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+            val hasGpsFix = currentLoc != null
+            val effectiveLoc = currentLoc ?: defaultItsLocation
 
-        btnSendAi.setOnClickListener { sendAiQuery() }
-    }
-
-    private fun applyQuickPrompt(prompt: String) {
-        etUserPrompt.setText(prompt)
-        etUserPrompt.setSelection(prompt.length)
-        if (!isAiRequestRunning) {
-            sendAiQuery()
-        }
-    }
-
-    private fun showImageSourceChooser() {
-        val options = arrayOf("Pilih dari Galeri", "Ambil Foto dengan Kamera")
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Unggah Foto ke LokaRasa AI")
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> imagePickerLauncher.launch("image/*")
-                    1 -> cameraPreviewLauncher.launch(null)
+            lifecycleScope.launch {
+                val result = GeminiAssistantService.askGemini(
+                    lat = effectiveLoc.latitude,
+                    lon = effectiveLoc.longitude,
+                    isGpsActive = isGpsActive,
+                    hasGpsFix = hasGpsFix,
+                    lux = lightSensorHelper.currentLux,
+                    lightCategory = lightSensorHelper.lightCategory,
+                    isLightFallback = false,
+                    spots = allCulinarySpots,
+                    selectedSpot = null,
+                    userPrompt = if (prompt.isEmpty()) "Analisis foto makanan/tempat ini dan berikan ulasan kuliner!" else prompt,
+                    imageBase64 = selectedImageBase64
+                )
+                btnSendAi.isEnabled = true
+                if (result.isSuccess) {
+                    tvAiResponse.text = result.responseText
+                } else {
+                    tvAiResponse.text = "⚠️ ${result.responseText}"
                 }
             }
-            .show()
-    }
-
-    private fun handleSelectedImageUri(uri: Uri) {
-        try {
-            val rawBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return
-            val decoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
-            if (decoded != null) {
-                encodeAndShowPreview(decoded, "Foto dari galeri siap dianalisis AI.")
-            } else {
-                Toast.makeText(this, "Format gambar tidak didukung.", Toast.LENGTH_SHORT).show()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "Gagal memuat foto: ${e.message}", Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private fun handleCapturedBitmap(bitmap: Bitmap) {
-        encodeAndShowPreview(bitmap, "Foto kamera siap dianalisis AI.")
-    }
-
-    private fun encodeAndShowPreview(bitmap: Bitmap, statusLabel: String) {
-        val scaled = scaleBitmapIfNeeded(bitmap)
-        val baos = ByteArrayOutputStream()
-        scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos)
-        selectedImageBase64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
-
-        ivSelectedPhoto.setImageBitmap(scaled)
-        tvImageStatus.text = statusLabel
-        layoutImagePreview.visibility = View.VISIBLE
-    }
-
-    private fun scaleBitmapIfNeeded(source: Bitmap): Bitmap {
-        val maxDim = max(source.width, source.height)
-        if (maxDim <= MAX_IMAGE_DIM_PX) return source
-        val scale = MAX_IMAGE_DIM_PX.toFloat() / maxDim.toFloat()
-        val targetW = (source.width * scale).toInt().coerceAtLeast(1)
-        val targetH = (source.height * scale).toInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(source, targetW, targetH, true)
-    }
-
-    private fun sendAiQuery() {
-        if (isAiRequestRunning) return
-
-        val prompt = etUserPrompt.text.toString().trim()
-        if (prompt.isEmpty() && selectedImageBase64 == null) {
-            Toast.makeText(this, "Masukkan pertanyaan atau pilih/ambil foto terlebih dahulu.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val effectivePrompt = prompt.ifEmpty {
-            "Analisis foto makanan/menu/suasana ini dan hubungkan dengan rekomendasi kuliner terdekat dari lokasi saya."
-        }
-
-        isAiRequestRunning = true
-        btnSendAi.isEnabled = false
-        progressAi.visibility = View.VISIBLE
-        tvAiResponse.text = "Menganalisis posisi GPS, sensor cahaya, dan data kuliner sekitar..."
-
-        val currentLoc = lastLocation ?: defaultItsLocation
-
-        lifecycleScope.launch {
-            val result = GeminiAssistantService.askGemini(
-                lat = currentLoc.latitude,
-                lon = currentLoc.longitude,
-                isGpsActive = isGpsTrackingActive,
-                hasGpsFix = lastLocation != null,
-                lux = lightSensorHelper.currentLux,
-                lightCategory = lightSensorHelper.lightCategory,
-                isLightFallback = lightSensorHelper.isUsingFallback,
-                spots = allCulinarySpots,
-                selectedSpot = selectedSpot,
-                userPrompt = effectivePrompt,
-                imageBase64 = selectedImageBase64
-            )
-
-            isAiRequestRunning = false
-            btnSendAi.isEnabled = true
-            progressAi.visibility = View.GONE
-            tvAiResponse.text = if (result.isSuccess) {
-                formatMarkdownBold(result.responseText)
-            } else {
-                result.responseText
-            }
-        }
-    }
-
-    private fun formatMarkdownBold(raw: String): CharSequence {
-        val builder = SpannableStringBuilder()
-        var index = 0
-        while (index < raw.length) {
-            val start = raw.indexOf("**", index)
-            if (start == -1) {
-                builder.append(raw.substring(index))
-                break
-            }
-            val end = raw.indexOf("**", start + 2)
-            if (end == -1) {
-                builder.append(raw.substring(index))
-                break
-            }
-            builder.append(raw.substring(index, start))
-            val boldStart = builder.length
-            builder.append(raw.substring(start + 2, end))
-            builder.setSpan(
-                StyleSpan(Typeface.BOLD),
-                boldStart,
-                builder.length,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-            index = end + 2
-        }
-        return builder
     }
 
     override fun onResume() {
         super.onResume()
-        mapView.onResume()
         lightSensorHelper.register()
     }
 
     override fun onPause() {
         super.onPause()
-        mapView.onPause()
         lightSensorHelper.unregister()
     }
 
     private fun switchTab(targetView: View) {
-        viewMap.visibility = if (targetView === viewMap) View.VISIBLE else View.GONE
-        viewGps.visibility = if (targetView === viewGps) View.VISIBLE else View.GONE
-        viewCulinary.visibility = if (targetView === viewCulinary) View.VISIBLE else View.GONE
-        viewAi.visibility = if (targetView === viewAi) View.VISIBLE else View.GONE
-    }
-
-    private fun updateLightSensorUi(lux: Float, category: String, isFallback: Boolean) {
-        val luxFormatted = String.format(Locale.getDefault(), "%.1f lux", lux)
-        val suffix = if (isFallback) " (Fallback)" else ""
-
-        tvLightStatus.text = "$luxFormatted • $category$suffix"
-        tvLightCategoryBadge.text = category
-        tvLightFallbackNote.visibility = if (isFallback) View.VISIBLE else View.GONE
-
-        tvMapLightStatus.text = "Cahaya: ${lux.toInt()} lux • $category"
-        updateAiContextCard()
-    }
-
-    private fun updateGpsStatusBadges(active: Boolean) {
-        if (active) {
-            val hasFix = lastLocation != null
-            tvGpsStatus.text = if (hasFix) "GPS: Aktif" else "GPS: Menunggu..."
-            tvGpsStatus.setBackgroundResource(R.drawable.bg_badge_primary)
-            tvGpsTabStatus.text = if (hasFix) "GPS Aktif" else "Menunggu Sinyal"
-            tvGpsTabStatus.setBackgroundResource(R.drawable.bg_badge_primary)
-
-            tvGpsTrackingDetail.text = if (hasFix) {
-                val timeNote = lastGpsUpdateTime?.let { " ($it)" } ?: ""
-                "GPS Aktif — Koordinat diperbarui$timeNote."
-            } else {
-                "Menunggu sinyal GPS... Pastikan lokasi perangkat aktif dan berada di area terbuka."
-            }
-        } else {
-            tvGpsStatus.text = "GPS: Nonaktif"
-            tvGpsStatus.setBackgroundResource(R.drawable.bg_badge_accent)
-            tvGpsTabStatus.text = "GPS Dihentikan"
-            tvGpsTabStatus.setBackgroundResource(R.drawable.bg_badge_accent)
-
-            tvGpsTrackingDetail.text = if (lastLocation != null) {
-                "GPS Dihentikan — Menampilkan koordinat terakhir yang tersimpan."
-            } else {
-                "GPS Dihentikan — Tekan Start di bawah untuk mulai melacak posisi."
-            }
-        }
-        updateAiContextCard()
-    }
-
-    private fun copyCurrentCoordinates() {
-        val loc = lastLocation
-        if (loc == null) {
-            Toast.makeText(
-                this,
-                "Koordinat GPS belum tersedia. Tekan Start untuk mendapatkan posisi Anda.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-        val coordText = String.format(Locale.US, "%.6f, %.6f", loc.latitude, loc.longitude)
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("Koordinat LokaRasa", coordText))
-        Toast.makeText(this, "Koordinat disalin: $coordText", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun centerMapFromGpsTab() {
-        val loc = lastLocation
-        bottomNav.selectedItemId = R.id.nav_map
-        if (loc != null) {
-            val geoPoint = GeoPoint(loc.latitude, loc.longitude)
-            mapView.controller.animateTo(geoPoint)
-            mapView.controller.setZoom(17.0)
-            Toast.makeText(this, "Peta dipusatkan ke posisi GPS Anda.", Toast.LENGTH_SHORT).show()
-        } else {
-            mapView.controller.animateTo(GeoPoint(defaultItsLocation.latitude, defaultItsLocation.longitude))
-            mapView.controller.setZoom(16.0)
-            Toast.makeText(
-                this,
-                "GPS belum terkunci; peta dipusatkan ke area Kampus ITS.",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-
-    private fun updateCulinarySummary() {
-        val curatedCount = allCulinarySpots.count { !it.isRealtimeOsm }
-        val osmCount = allCulinarySpots.count { it.isRealtimeOsm }
-        tvCulinarySummary.text =
-            "$curatedCount spot kurasi ITS & $osmCount spot OSM real-time, diurutkan dari posisi Anda."
-    }
-
-    private fun updateAiContextCard() {
-        val loc = lastLocation
-        tvAiContextGps.text = if (loc != null) {
-            String.format(
-                Locale.US,
-                "GPS: Aktif (Lat %.5f, Lon %.5f)",
-                loc.latitude,
-                loc.longitude
-            )
-        } else if (isGpsTrackingActive) {
-            "GPS: Aktif mencari sinyal (referensi Kampus ITS)"
-        } else {
-            "GPS: Belum dimulai (referensi Kampus ITS)"
-        }
-
-        val fallbackNote = if (lightSensorHelper.isUsingFallback) " [fallback]" else ""
-        tvAiContextLight.text = String.format(
-            Locale.getDefault(),
-            "Cahaya: %.1f lux (%s)%s",
-            lightSensorHelper.currentLux,
-            lightSensorHelper.lightCategory,
-            fallbackNote
-        )
-
-        val nearest = allCulinarySpots.firstOrNull()
-        tvAiContextNearest.text = if (nearest != null) {
-            val distStr = if (nearest.distanceMeters >= 0f) "${nearest.distanceMeters.toInt()} m" else "-"
-            "Terdekat: ${nearest.name} ($distStr • ${nearest.priceRange})"
-        } else {
-            "Terdekat: Belum ada data tempat"
-        }
-
-        val sel = selectedSpot
-        if (sel != null) {
-            tvAiContextSelected.visibility = View.VISIBLE
-            tvAiContextSelected.text = "Dipilih: ${sel.name} (${sel.category})"
-        } else {
-            tvAiContextSelected.visibility = View.GONE
-        }
+        tabContainer.removeAllViews()
+        tabContainer.addView(targetView)
     }
 
     private fun refreshMapMarkers() {
@@ -682,7 +313,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         mapView.overlays.removeAll(markersToRemove)
 
         for (spot in allCulinarySpots) {
-            val badgePrefix = if (spot.isRealtimeOsm) "[OSM] " else ""
+            val badgePrefix = if (spot.isRealtimeOsm) "🌐 [OSM] " else "⭐ "
             val marker = Marker(mapView).apply {
                 position = GeoPoint(spot.latitude, spot.longitude)
                 title = badgePrefix + spot.name
@@ -690,7 +321,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 setOnMarkerClickListener { clickedMarker, _ ->
                     clickedMarker.showInfoWindow()
-                    onSpotSelectedOnMap(spot)
+                    showDetailBottomSheet(spot)
                     true
                 }
             }
@@ -699,79 +330,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
         mapView.invalidate()
     }
 
-    private fun onSpotSelectedOnMap(spot: CulinarySpot) {
-        selectedSpot = spot
-        updateAiContextCard()
-
-        val distLabel = if (spot.distanceMeters >= 0f) {
-            if (spot.distanceMeters < 1000f) {
-                "${spot.distanceMeters.toInt()} m"
-            } else {
-                String.format(Locale.getDefault(), "%.2f km", spot.distanceMeters / 1000.0)
-            }
-        } else {
-            "Jarak belum dihitung"
-        }
-
-        tvMapInfoTitle.text = spot.name
-        tvMapInfoMeta.text = "$distLabel • ${spot.category} • ${spot.priceRange}"
-        tvMapInfoRouteDetail.text = "Alamat: ${spot.address}. Ketuk Rute untuk menggambar jalur jalan OSRM."
-        cardMapInfo.visibility = View.VISIBLE
-        mapView.controller.animateTo(GeoPoint(spot.latitude, spot.longitude))
-    }
-
     private fun fetchRealtimeOsmSpots(lat: Double, lon: Double) {
-        progressCulinary.visibility = View.VISIBLE
-        btnFetchOsmMap.isEnabled = false
-        btnFetchOsmCulinary.isEnabled = false
-        Toast.makeText(this, "Mencari tempat kuliner real-time dari Overpass API...", Toast.LENGTH_SHORT).show()
-
+        Toast.makeText(this, "Mengambil tempat kuliner real-time dari Overpass API...", Toast.LENGTH_SHORT).show()
         NearbyPlaceService.fetchRealtimeSpots(lat, lon) { realtimeList, errorMsg ->
-            mainHandler.post {
-                progressCulinary.visibility = View.GONE
-                btnFetchOsmMap.isEnabled = true
-                btnFetchOsmCulinary.isEnabled = true
-
+            Handler(Looper.getMainLooper()).post {
                 if (realtimeList.isNotEmpty()) {
-                    var addedCount = 0
                     for (rt in realtimeList) {
-                        val isDuplicate = allCulinarySpots.any { existing ->
-                            if (existing.name.equals(rt.name, ignoreCase = true)) {
-                                true
-                            } else {
-                                val distResults = FloatArray(1)
-                                Location.distanceBetween(
-                                    existing.latitude,
-                                    existing.longitude,
-                                    rt.latitude,
-                                    rt.longitude,
-                                    distResults
-                                )
-                                distResults[0] < 25f && existing.name.contains(rt.name, ignoreCase = true)
-                            }
-                        }
-                        if (!isDuplicate) {
+                        if (allCulinarySpots.none { it.name.equals(rt.name, ignoreCase = true) }) {
                             allCulinarySpots.add(rt)
-                            addedCount++
                         }
                     }
                     val currentLoc = lastLocation ?: defaultItsLocation
                     updateDistances(currentLoc)
                     refreshMapMarkers()
-                    updateCulinarySummary()
-                    updateAiContextCard()
-                    Toast.makeText(
-                        this,
-                        "Berhasil memuat $addedCount tempat nyata baru dari OSM (total ${realtimeList.size} titik ditemukan).",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(this, "Berhasil memuat ${realtimeList.size} tempat real-time dari OSM!", Toast.LENGTH_LONG).show()
                 } else {
-                    val info = if (!errorMsg.isNullOrBlank()) {
-                        "Gagal mengambil data OSM ($errorMsg). Menampilkan daftar kuliner nyata lokal."
-                    } else {
-                        "Tidak ada tempat kuliner OSM baru di sekitar radius ini."
-                    }
-                    Toast.makeText(this, info, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, errorMsg ?: "Tidak ada tempat real-time baru di sekitar radius ini.", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -813,33 +387,21 @@ class MainActivity : AppCompatActivity(), LocationListener {
             return
         }
 
-        val timeStr = etMinTime.text.toString().trim()
-        val distStr = etMinDistance.text.toString().trim()
-        val minTimeMs = timeStr.toLongOrNull()?.coerceAtLeast(500L) ?: 5000L
-        val minDistanceM = distStr.toFloatOrNull()?.coerceAtLeast(0f) ?: 10f
+        val timeStr = etMinTime.text.toString()
+        val distStr = etMinDistance.text.toString()
+        val minTimeMs = if (timeStr.isNotEmpty()) timeStr.toLong() else 3000L
+        val minDistanceM = if (distStr.isNotEmpty()) distStr.toFloat() else 5f
 
         try {
-            val gpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-            val networkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-
-            if (gpsEnabled) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, minTimeMs, minDistanceM, this)
-            }
-            if (networkEnabled) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, minTimeMs, minDistanceM, this)
+            val provider = if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                LocationManager.GPS_PROVIDER
+            } else {
+                LocationManager.NETWORK_PROVIDER
             }
 
-            isGpsTrackingActive = true
-            updateGpsStatusBadges(active = true)
-
-            // Seed immediately from lastKnownLocation if available while waiting for fresh update
-            val cachedGps = if (gpsEnabled) locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER) else null
-            val cachedNet = if (networkEnabled) locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) else null
-            val initialFix = cachedGps ?: cachedNet
-            if (initialFix != null) {
-                onLocationChanged(initialFix)
-            }
-
+            locationManager.requestLocationUpdates(provider, minTimeMs, minDistanceM, this)
+            tvGpsStatus.text = "GPS: Aktif 🟢"
+            tvGpsStatus.setBackgroundResource(R.drawable.badge_background)
             Toast.makeText(this, "Tracking GPS aktif & berjalan...", Toast.LENGTH_SHORT).show()
         } catch (e: SecurityException) {
             Toast.makeText(this, "Security Exception: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -849,8 +411,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private fun stopGpsTracking() {
         try {
             locationManager.removeUpdates(this)
-            isGpsTrackingActive = false
-            updateGpsStatusBadges(active = false)
+            tvGpsStatus.text = "GPS: Nonaktif 🔴"
             Toast.makeText(this, "Tracking GPS dihentikan", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -859,12 +420,11 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         lastLocation = location
-        lastGpsUpdateTime = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
         val lat = location.latitude
         val lon = location.longitude
 
-        etLatitude.setText(String.format(Locale.US, "%.6f", lat))
-        etLongitude.setText(String.format(Locale.US, "%.6f", lon))
+        etLatitude.setText(lat.toString())
+        etLongitude.setText(lon.toString())
 
         val geoPoint = GeoPoint(lat, lon)
         mapView.controller.animateTo(geoPoint)
@@ -872,18 +432,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         if (userMarker == null) {
             userMarker = Marker(mapView).apply {
                 title = "Posisi Saya"
-                snippet = String.format(Locale.US, "Lat: %.6f, Lon: %.6f", lat, lon)
+                snippet = "Lat: $lat, Lon: $lon"
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 mapView.overlays.add(this)
             }
-        } else {
-            userMarker?.snippet = String.format(Locale.US, "Lat: %.6f, Lon: %.6f", lat, lon)
         }
         userMarker?.position = geoPoint
         mapView.invalidate()
 
         updateDistances(location)
-        updateGpsStatusBadges(active = isGpsTrackingActive)
     }
 
     private fun updateDistances(location: Location) {
@@ -896,12 +453,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
         allCulinarySpots.sortBy { it.distanceMeters }
         culinaryAdapter.notifyDataSetChanged()
-        updateAiContextCard()
     }
 
     private fun drawRouteToSpot(spot: CulinarySpot) {
-        selectedSpot = spot
-        updateAiContextCard()
         val startLoc = lastLocation ?: defaultItsLocation
         Toast.makeText(this, "Menghitung rute jalan ke ${spot.name}...", Toast.LENGTH_SHORT).show()
 
@@ -911,7 +465,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
             endLat = spot.latitude,
             endLon = spot.longitude
         ) { routeInfo ->
-            mainHandler.post {
+            Handler(Looper.getMainLooper()).post {
                 showRouteOnMap(routeInfo, spot)
             }
         }
@@ -928,32 +482,17 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
         currentRoutePolyline = polyline
         mapView.overlays.add(polyline)
-
-        if (routeInfo.points.size >= 2) {
-            try {
-                val box = BoundingBox.fromGeoPoints(routeInfo.points)
-                mapView.zoomToBoundingBox(box, true, 120)
-            } catch (_: Exception) {
-                mapView.controller.animateTo(GeoPoint(spot.latitude, spot.longitude))
-            }
-        }
         mapView.invalidate()
 
         btnClearRoute.visibility = View.VISIBLE
 
         val distKm = routeInfo.distanceMeters / 1000.0
-        val durMin = (routeInfo.durationSeconds / 60.0).toInt().coerceAtLeast(1)
-
-        val compactSteps = routeInfo.stepsSummary.replace("\n", " • ").trim()
-        tvMapInfoTitle.text = spot.name
-        tvMapInfoMeta.text = String.format(Locale.getDefault(), "%.2f km • Estimasi %d menit", distKm, durMin)
-        tvMapInfoRouteDetail.text = compactSteps.ifEmpty { "Ikuti jalur yang ditandai di peta." }
-        cardMapInfo.visibility = View.VISIBLE
+        val durMin = routeInfo.durationSeconds / 60.0
 
         showRouteSummaryDialog(spot, distKm, durMin, routeInfo.stepsSummary)
     }
 
-    private fun showRouteSummaryDialog(spot: CulinarySpot, distKm: Double, durMin: Int, summarySteps: String) {
+    private fun showRouteSummaryDialog(spot: CulinarySpot, distKm: Double, durMin: Double, summarySteps: String) {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.dialog_route_summary, null)
 
@@ -964,7 +503,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val btnClose: Button = view.findViewById(R.id.btnClose)
 
         tvTitle.text = "Navigasi ke ${spot.name}"
-        tvInfo.text = String.format(Locale.getDefault(), "Jarak: %.2f km  •  Estimasi: %d menit", distKm, durMin)
+        tvInfo.text = String.format(Locale.getDefault(), "Jarak: %.2f km  •  Estimasi: %d menit", distKm, durMin.toInt())
         tvSteps.text = summarySteps.ifEmpty { "Ikuti jalur utama yang ditandai garis di peta." }
 
         btnGoogleMaps.setOnClickListener {
@@ -992,41 +531,25 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
         currentRoutePolyline = null
         btnClearRoute.visibility = View.GONE
-        cardMapInfo.visibility = View.GONE
         Toast.makeText(this, "Rute dibersihkan", Toast.LENGTH_SHORT).show()
     }
 
     private fun showDetailBottomSheet(spot: CulinarySpot) {
-        selectedSpot = spot
-        updateAiContextCard()
-
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.dialog_culinary_detail, null)
 
         val tvName: TextView = view.findViewById(R.id.tvDetailName)
         val tvCategory: TextView = view.findViewById(R.id.tvDetailCategory)
-        val tvDistance: TextView = view.findViewById(R.id.tvDetailDistance)
         val tvDesc: TextView = view.findViewById(R.id.tvDetailDesc)
         val tvAddress: TextView = view.findViewById(R.id.tvDetailAddress)
         val rvMenu: RecyclerView = view.findViewById(R.id.rvMenu)
         val btnRoute: Button = view.findViewById(R.id.btnDetailRoute)
-        val btnAskAi: Button = view.findViewById(R.id.btnDetailAskAi)
         val btnClose: Button = view.findViewById(R.id.btnDetailClose)
 
         tvName.text = spot.name
         tvCategory.text = "${spot.category}  •  ${spot.priceRange}"
-        tvDistance.text = if (spot.distanceMeters >= 0f) {
-            val formattedDist = if (spot.distanceMeters < 1000f) {
-                "${spot.distanceMeters.toInt()} m"
-            } else {
-                String.format(Locale.getDefault(), "%.2f km", spot.distanceMeters / 1000.0)
-            }
-            "Jarak dari posisi Anda: $formattedDist"
-        } else {
-            "Jarak dari posisi Anda: Menghitung..."
-        }
         tvDesc.text = spot.description
-        tvAddress.text = "Alamat: ${spot.address}"
+        tvAddress.text = "📍 ${spot.address}"
 
         rvMenu.layoutManager = LinearLayoutManager(this)
         rvMenu.adapter = MenuAdapter(spot.menuList)
@@ -1037,52 +560,26 @@ class MainActivity : AppCompatActivity(), LocationListener {
             drawRouteToSpot(spot)
         }
 
-        btnAskAi.setOnClickListener {
-            dialog.dismiss()
-            selectedSpot = spot
-            updateAiContextCard()
-            bottomNav.selectedItemId = R.id.nav_ai
-            val question = "Jelaskan rekomendasi menu terbaik di ${spot.name}, kecocokannya dengan kondisi cahaya saat ini, dan saran rutenya dari posisi saya."
-            etUserPrompt.setText(question)
-            etUserPrompt.setSelection(question.length)
-            if (!isAiRequestRunning) {
-                sendAiQuery()
-            }
-        }
-
         btnClose.setOnClickListener { dialog.dismiss() }
 
         dialog.setContentView(view)
         dialog.show()
     }
 
-    private fun showExitConfirmationDialog() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Tutup Aplikasi LokaRasa?")
-            .setMessage("Pelacakan GPS (LocationManager) dan sensor cahaya akan dihentikan sebelum aplikasi ditutup.")
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Ya, Tutup") { _, _ ->
-                stopGpsTracking()
-                lightSensorHelper.unregister()
-                finishAffinity()
-            }
-            .show()
-    }
-
     override fun onProviderEnabled(provider: String) {
-        updateGpsStatusBadges(active = isGpsTrackingActive)
+        tvGpsStatus.text = "GPS: Aktif 🟢"
         Toast.makeText(this, "Provider GPS diaktifkan: $provider", Toast.LENGTH_SHORT).show()
     }
 
     override fun onProviderDisabled(provider: String) {
-        updateGpsStatusBadges(active = isGpsTrackingActive)
+        tvGpsStatus.text = "GPS: Nonaktif 🔴"
         Toast.makeText(this, "Provider GPS dinonaktifkan: $provider", Toast.LENGTH_SHORT).show()
     }
 
-    @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
         super.onStatusChanged(provider, status, extras)
+        Toast.makeText(this, "Status provider $provider berubah", Toast.LENGTH_SHORT).show()
     }
 
     override fun onRequestPermissionsResult(
