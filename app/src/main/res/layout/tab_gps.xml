@@ -96,7 +96,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:lineSpacingExtra="4dp"
-                    android:text="Lintang (Latitude) &amp; Bujur (Longitude) adalah titik koordinat posisimu saat ini yang dipakai aplikasi untuk:\n(a) Menandai posisimu dengan pin di Peta,\n(b) Menghitung jarak &amp; rute jalan ke tempat makan,\n(c) Memberi tahu LokaRasa AI di area mana kamu berada."
+                    android:text="Lintang (Latitude) &amp; Bujur (Longitude) adalah titik koordinat posisimu saat ini yang dipakai aplikasi untuk:\n(1) Menandai titik posisimu sekarang di Peta,\n(2) Menghitung jarak &amp; menggambar rute ke tempat kuliner,\n(3) Menjadi acuan mencari tempat kuliner sekitar,\n(4) Memberi tahu LokaRasa AI posisimu saat memberi rekomendasi."
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
