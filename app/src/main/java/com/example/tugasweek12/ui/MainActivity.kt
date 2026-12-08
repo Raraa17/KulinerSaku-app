@@ -61,8 +61,10 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.BoundingBox
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
@@ -195,7 +197,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val uniqueUserAgent = "LokaRasaITS/1.0 (${packageName}; Android)"
         osmConfig.userAgentValue = uniqueUserAgent
         osmConfig.osmdroidBasePath = File(applicationContext.filesDir, "osmdroid")
-        osmConfig.osmdroidTileCache = File(applicationContext.filesDir, "osmdroid/tiles_voyager")
+        osmConfig.osmdroidTileCache = File(applicationContext.filesDir, "osmdroid/tiles_esri")
         osmConfig.load(applicationContext, prefs)
         osmConfig.userAgentValue = uniqueUserAgent
 
@@ -235,22 +237,21 @@ class MainActivity : AppCompatActivity(), LocationListener {
             onProximityChanged = { proximity -> updateProximityUi(proximity) }
         )
 
-        // Setup Map View with CartoDB Voyager (OSM-based, avoids tile.openstreetmap.org 403 block)
-        val cartoVoyagerSource = XYTileSource(
-            "CartoVoyager",
+        // Setup Map View with Esri World Street Map (Free without API key)
+        val esriTileSource = object : OnlineTileSourceBase(
+            "EsriWorldStreetMap",
             0,
             19,
             256,
             ".png",
-            arrayOf(
-                "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
-                "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
-                "https://c.basemaps.cartocdn.com/rastertiles/voyager/",
-                "https://d.basemaps.cartocdn.com/rastertiles/voyager/"
-            ),
-            "© OpenStreetMap contributors © CARTO"
-        )
-        mapView.setTileSource(cartoVoyagerSource)
+            arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/"),
+            "Esri"
+        ) {
+            override fun getTileURLString(pMapTileIndex: Long): String {
+                return baseUrl[0] + MapTileIndex.getZoom(pMapTileIndex) + "/" + MapTileIndex.getY(pMapTileIndex) + "/" + MapTileIndex.getX(pMapTileIndex) + ".png"
+            }
+        }
+        mapView.setTileSource(esriTileSource)
         mapView.setUseDataConnection(true)
         mapView.setMultiTouchControls(true)
         mapView.tileProvider.clearTileCache()
