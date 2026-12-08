@@ -46,6 +46,8 @@ object GeminiAssistantService {
         lux: Float,
         lightCategory: String,
         isLightFallback: Boolean,
+        motionSummary: String = "Diam / Stasioner",
+        proximitySummary: String = "Terbuka / Siap Pakai",
         spots: List<CulinarySpot>,
         selectedSpot: CulinarySpot? = null,
         userPrompt: String,
@@ -71,6 +73,8 @@ object GeminiAssistantService {
             lux = lux,
             lightCategory = lightCategory,
             isLightFallback = isLightFallback,
+            motionSummary = motionSummary,
+            proximitySummary = proximitySummary,
             spots = spots,
             selectedSpot = selectedSpot,
             userPrompt = userPrompt,
@@ -166,6 +170,8 @@ object GeminiAssistantService {
         lux: Float,
         lightCategory: String,
         isLightFallback: Boolean,
+        motionSummary: String,
+        proximitySummary: String,
         spots: List<CulinarySpot>,
         selectedSpot: CulinarySpot?,
         userPrompt: String,
@@ -257,7 +263,9 @@ object GeminiAssistantService {
         val userContextPrompt = """
             [KONTEKS PERANGKAT SAAT INI]
             - Status GPS: $gpsContext
-            - Sensor Cahaya: $lightContext
+            - Sensor Cahaya (TYPE_LIGHT): $lightContext
+            - Sensor Gerak (TYPE_ACCELEROMETER): $motionSummary
+            - Sensor Jarak Dekat (TYPE_PROXIMITY): $proximitySummary
             - Daftar Tempat Kuliner Terdekat:
             $spotsContext$selectedSpotContext
             [PERTANYAAN PENGGUNA]

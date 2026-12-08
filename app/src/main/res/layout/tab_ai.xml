@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            android:text="Asisten kuliner berbasis Gemini API yang membaca koordinat GPS, sensor cahaya, dan katalog kuliner terdekat."
+            android:text="Asisten kuliner berbasis Gemini API yang membaca koordinat GPS, sensor cahaya, gerak, proximity, serta katalog kuliner terdekat."
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -71,6 +71,24 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="Cahaya: Mengukur..."
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvAiContextMotion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="Gerak: Diam / Stasioner"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvAiContextProximity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="Proximity: Terbuka / Siap Pakai"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
 

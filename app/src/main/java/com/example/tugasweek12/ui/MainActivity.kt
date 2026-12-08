@@ -49,6 +49,9 @@ import com.example.tugasweek12.data.OsrmRoutingService
 import com.example.tugasweek12.model.CulinarySpot
 import com.example.tugasweek12.model.RouteInfo
 import com.example.tugasweek12.sensor.LightSensorHelper
+import com.example.tugasweek12.sensor.MotionProximitySensorHelper
+import com.example.tugasweek12.sensor.MotionState
+import com.example.tugasweek12.sensor.ProximityState
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
@@ -113,6 +116,12 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private lateinit var tvLightStatus: TextView
     private lateinit var tvLightCategoryBadge: TextView
     private lateinit var tvLightFallbackNote: TextView
+    private lateinit var tvMotionBadge: TextView
+    private lateinit var tvMotionStatus: TextView
+    private lateinit var tvMotionFallbackNote: TextView
+    private lateinit var tvProximityBadge: TextView
+    private lateinit var tvProximityStatus: TextView
+    private lateinit var tvProximityFallbackNote: TextView
 
     // Culinary Tab Views
     private lateinit var tvCulinarySummary: TextView
@@ -123,6 +132,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
     // AI Tab Views
     private lateinit var tvAiContextGps: TextView
     private lateinit var tvAiContextLight: TextView
+    private lateinit var tvAiContextMotion: TextView
+    private lateinit var tvAiContextProximity: TextView
     private lateinit var tvAiContextNearest: TextView
     private lateinit var tvAiContextSelected: TextView
     private lateinit var chipPromptLight: Chip
@@ -141,6 +152,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private lateinit var locationManager: LocationManager
     private lateinit var lightSensorHelper: LightSensorHelper
+    private lateinit var motionProximityHelper: MotionProximitySensorHelper
     private var userMarker: Marker? = null
     private var lastLocation: Location? = null
     private var lastGpsUpdateTime: String? = null
@@ -215,6 +227,13 @@ class MainActivity : AppCompatActivity(), LocationListener {
         lightSensorHelper = LightSensorHelper(this) { lux, category ->
             updateLightSensorUi(lux, category, lightSensorHelper.isUsingFallback)
         }
+
+        // Setup Accelerometer & Proximity Sensor Helper (with safe fallback)
+        motionProximityHelper = MotionProximitySensorHelper(
+            context = this,
+            onMotionChanged = { motion -> updateMotionUi(motion) },
+            onProximityChanged = { proximity -> updateProximityUi(proximity) }
+        )
 
         // Setup Map View with CartoDB Voyager (OSM-based, avoids tile.openstreetmap.org 403 block)
         val cartoVoyagerSource = XYTileSource(
@@ -357,6 +376,12 @@ class MainActivity : AppCompatActivity(), LocationListener {
         tvLightStatus = viewGps.findViewById(R.id.tvLightStatus)
         tvLightCategoryBadge = viewGps.findViewById(R.id.tvLightCategoryBadge)
         tvLightFallbackNote = viewGps.findViewById(R.id.tvLightFallbackNote)
+        tvMotionBadge = viewGps.findViewById(R.id.tvMotionBadge)
+        tvMotionStatus = viewGps.findViewById(R.id.tvMotionStatus)
+        tvMotionFallbackNote = viewGps.findViewById(R.id.tvMotionFallbackNote)
+        tvProximityBadge = viewGps.findViewById(R.id.tvProximityBadge)
+        tvProximityStatus = viewGps.findViewById(R.id.tvProximityStatus)
+        tvProximityFallbackNote = viewGps.findViewById(R.id.tvProximityFallbackNote)
     }
 
     private fun bindCulinaryTabViews() {
@@ -369,6 +394,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private fun bindAiTabViews() {
         tvAiContextGps = viewAi.findViewById(R.id.tvAiContextGps)
         tvAiContextLight = viewAi.findViewById(R.id.tvAiContextLight)
+        tvAiContextMotion = viewAi.findViewById(R.id.tvAiContextMotion)
+        tvAiContextProximity = viewAi.findViewById(R.id.tvAiContextProximity)
         tvAiContextNearest = viewAi.findViewById(R.id.tvAiContextNearest)
         tvAiContextSelected = viewAi.findViewById(R.id.tvAiContextSelected)
         chipPromptLight = viewAi.findViewById(R.id.chipPromptLight)
@@ -534,6 +561,26 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val currentLoc = lastLocation ?: defaultItsLocation
 
         lifecycleScope.launch {
+            val motion = motionProximityHelper.currentMotion
+            val proximity = motionProximityHelper.currentProximity
+            val motionSummary = String.format(
+                Locale.US,
+                "%s (delta %.2f m/s², X=%.2f Y=%.2f Z=%.2f%s)",
+                motion.statusLabel,
+                motion.linearDelta,
+                motion.x,
+                motion.y,
+                motion.z,
+                if (motion.isFallback) ", fallback" else ""
+            )
+            val proximitySummary = String.format(
+                Locale.US,
+                "%s (%.1f cm%s)",
+                proximity.statusLabel,
+                proximity.distanceCm,
+                if (proximity.isFallback) ", fallback" else ""
+            )
+
             val result = GeminiAssistantService.askGemini(
                 lat = currentLoc.latitude,
                 lon = currentLoc.longitude,
@@ -542,6 +589,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 lux = lightSensorHelper.currentLux,
                 lightCategory = lightSensorHelper.lightCategory,
                 isLightFallback = lightSensorHelper.isUsingFallback,
+                motionSummary = motionSummary,
+                proximitySummary = proximitySummary,
                 spots = allCulinarySpots,
                 selectedSpot = selectedSpot,
                 userPrompt = effectivePrompt,
@@ -591,12 +640,14 @@ class MainActivity : AppCompatActivity(), LocationListener {
         super.onResume()
         mapView.onResume()
         lightSensorHelper.register()
+        motionProximityHelper.register()
     }
 
     override fun onPause() {
         super.onPause()
         mapView.onPause()
         lightSensorHelper.unregister()
+        motionProximityHelper.unregister()
     }
 
     private fun switchTab(targetView: View) {
@@ -615,6 +666,38 @@ class MainActivity : AppCompatActivity(), LocationListener {
         tvLightFallbackNote.visibility = if (isFallback) View.VISIBLE else View.GONE
 
         tvMapLightStatus.text = "Cahaya: ${lux.toInt()} lux • $category"
+        updateAiContextCard()
+    }
+
+    private fun updateMotionUi(motion: MotionState) {
+        tvMotionBadge.text = if (motion.isMoving) "Bergerak" else "Diam"
+        tvMotionBadge.setBackgroundResource(
+            if (motion.isMoving) R.drawable.bg_badge_accent else R.drawable.bg_badge_primary
+        )
+        tvMotionStatus.text = String.format(
+            Locale.getDefault(),
+            "%s • X: %.2f | Y: %.2f | Z: %.2f m/s²",
+            motion.statusLabel,
+            motion.x,
+            motion.y,
+            motion.z
+        )
+        tvMotionFallbackNote.visibility = if (motion.isFallback) View.VISIBLE else View.GONE
+        updateAiContextCard()
+    }
+
+    private fun updateProximityUi(proximity: ProximityState) {
+        tvProximityBadge.text = if (proximity.isNear) "Dekat" else "Terbuka"
+        tvProximityBadge.setBackgroundResource(
+            if (proximity.isNear) R.drawable.bg_badge_accent else R.drawable.bg_badge_primary
+        )
+        tvProximityStatus.text = String.format(
+            Locale.getDefault(),
+            "Jarak Sensor: %.1f cm • %s",
+            proximity.distanceCm,
+            proximity.statusLabel
+        )
+        tvProximityFallbackNote.visibility = if (proximity.isFallback) View.VISIBLE else View.GONE
         updateAiContextCard()
     }
 
@@ -711,6 +794,20 @@ class MainActivity : AppCompatActivity(), LocationListener {
             lightSensorHelper.currentLux,
             lightSensorHelper.lightCategory,
             fallbackNote
+        )
+
+        val motion = motionProximityHelper.currentMotion
+        val motionFallback = if (motion.isFallback) " [fallback]" else ""
+        tvAiContextMotion.text = "Gerak: ${motion.statusLabel}$motionFallback"
+
+        val proximity = motionProximityHelper.currentProximity
+        val proxFallback = if (proximity.isFallback) " [fallback]" else ""
+        tvAiContextProximity.text = String.format(
+            Locale.getDefault(),
+            "Proximity: %s (%.1f cm)%s",
+            proximity.statusLabel,
+            proximity.distanceCm,
+            proxFallback
         )
 
         val nearest = allCulinarySpots.firstOrNull()
@@ -1116,6 +1213,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
             .setPositiveButton("Ya, Tutup") { _, _ ->
                 stopGpsTracking()
                 lightSensorHelper.unregister()
+                motionProximityHelper.unregister()
                 finishAffinity()
             }
             .show()
