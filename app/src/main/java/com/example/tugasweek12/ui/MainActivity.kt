@@ -86,6 +86,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private lateinit var viewGps: View
     private lateinit var viewCulinary: View
     private lateinit var viewAi: View
+    private lateinit var viewProfile: View
 
     // Map Tab Views
     private lateinit var mapView: MapView
@@ -211,11 +212,14 @@ class MainActivity : AppCompatActivity(), LocationListener {
         viewGps = layoutInflater.inflate(R.layout.tab_gps, tabContainer, false)
         viewCulinary = layoutInflater.inflate(R.layout.tab_culinary, tabContainer, false)
         viewAi = layoutInflater.inflate(R.layout.tab_ai, tabContainer, false)
+        viewProfile = layoutInflater.inflate(R.layout.tab_profile, tabContainer, false)
 
         tabContainer.addView(viewMap)
         tabContainer.addView(viewGps)
         tabContainer.addView(viewCulinary)
         tabContainer.addView(viewAi)
+        tabContainer.addView(viewProfile)
+        bindProfileTab()
 
         bindMapTabViews()
         bindGpsTabViews()
@@ -308,11 +312,52 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     switchTab(viewAi)
                     true
                 }
+                R.id.nav_profile -> {
+                    updateProfileSummary()
+                    switchTab(viewProfile)
+                    true
+                }
                 else -> false
             }
         }
 
         setupListeners()
+    }
+
+    private fun bindProfileTab() {
+        val prefs = getSharedPreferences("lokarasa_session", MODE_PRIVATE)
+        viewProfile.findViewById<TextView>(R.id.tvProfileName).text = prefs.getString("name", "Pengguna")
+        viewProfile.findViewById<TextView>(R.id.tvProfileStatus).text =
+            if (prefs.getBoolean("guest", true)) "Akun Tamu" else "Mahasiswa"
+        viewProfile.findViewById<View>(R.id.btnEditProfile).setOnClickListener {
+            val input = EditText(this).apply { setText(prefs.getString("name", "")); hint = "Nama pengguna" }
+            MaterialAlertDialogBuilder(this).setTitle("Edit Profil").setView(input)
+                .setNegativeButton("Batal", null).setPositiveButton("Simpan") { _, _ ->
+                    val name = input.text.toString().trim().ifBlank { "Pengguna" }
+                    prefs.edit().putString("name", name).apply()
+                    viewProfile.findViewById<TextView>(R.id.tvProfileName).text = name
+                }.show()
+        }
+        viewProfile.findViewById<View>(R.id.btnChangeAccount).setOnClickListener { returnToLogin(reset = false) }
+        viewProfile.findViewById<View>(R.id.btnLogout).setOnClickListener { returnToLogin(reset = true) }
+        viewProfile.findViewById<View>(R.id.btnExitApp).setOnClickListener { showExitConfirmationDialog() }
+        updateProfileSummary()
+    }
+
+    private fun updateProfileSummary() {
+        if (!::viewProfile.isInitialized) return
+        val gps = lastLocation?.let { String.format(Locale.US, "GPS: %.5f, %.5f", it.latitude, it.longitude) }
+            ?: "GPS: belum tersedia"
+        val light = if (::lightSensorHelper.isInitialized) "${lightSensorHelper.currentLux.toInt()} lux · ${lightSensorHelper.lightCategory}" else "memuat"
+        val motion = if (::motionProximityHelper.isInitialized) motionProximityHelper.currentMotion.statusLabel else "memuat"
+        viewProfile.findViewById<TextView>(R.id.tvProfileDevice).text =
+            "$gps\nSensor cahaya: $light\nSensor gerak: $motion\nTempat tersimpan: ${allCulinarySpots.size}"
+    }
+
+    private fun returnToLogin(reset: Boolean) {
+        if (reset) getSharedPreferences("lokarasa_session", MODE_PRIVATE).edit().clear().apply()
+        startActivity(Intent(this, WelcomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
     }
 
     private fun applyWindowInsetsSafely() {
