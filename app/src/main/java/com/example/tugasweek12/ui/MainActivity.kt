@@ -51,7 +51,6 @@ import com.example.tugasweek12.model.RouteInfo
 import com.example.tugasweek12.sensor.LightSensorHelper
 import com.example.tugasweek12.sensor.MotionProximitySensorHelper
 import com.example.tugasweek12.sensor.MotionState
-import com.example.tugasweek12.sensor.ProximityState
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
@@ -116,15 +115,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private lateinit var btnStart: Button
     private lateinit var btnStop: Button
     private lateinit var btnTutup: Button
+    private lateinit var tvCameraSensorBadge: TextView
+    private lateinit var tvCameraSensorStatus: TextView
+    private lateinit var btnTestCamera: Button
     private lateinit var tvLightStatus: TextView
     private lateinit var tvLightCategoryBadge: TextView
     private lateinit var tvLightFallbackNote: TextView
     private lateinit var tvMotionBadge: TextView
     private lateinit var tvMotionStatus: TextView
     private lateinit var tvMotionFallbackNote: TextView
-    private lateinit var tvProximityBadge: TextView
-    private lateinit var tvProximityStatus: TextView
-    private lateinit var tvProximityFallbackNote: TextView
 
     // Culinary Tab Views
     private lateinit var tvCulinarySummary: TextView
@@ -134,9 +133,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     // AI Tab Views
     private lateinit var tvAiContextGps: TextView
+    private lateinit var tvAiContextCamera: TextView
     private lateinit var tvAiContextLight: TextView
     private lateinit var tvAiContextMotion: TextView
-    private lateinit var tvAiContextProximity: TextView
     private lateinit var tvAiContextNearest: TextView
     private lateinit var tvAiContextSelected: TextView
     private lateinit var chipPromptLight: Chip
@@ -163,6 +162,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private var currentRoutePolyline: Polyline? = null
     private var selectedSpot: CulinarySpot? = null
     private var selectedImageBase64: String? = null
+    private var lastCameraStatusText: String = "Kamera siap (belum ada foto diambil)"
+    private var isCameraHardwareAvailable: Boolean = true
     private var isAiRequestRunning = false
 
     private val defaultItsLocation = Location(LocationManager.GPS_PROVIDER).apply {
@@ -186,6 +187,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     companion object {
         private const val LOCATION_PERMISSION_REQUEST_CODE = 100
+        private const val CAMERA_PERMISSION_REQUEST_CODE = 101
         private const val MAX_IMAGE_DIM_PX = 1024
     }
 
@@ -234,12 +236,14 @@ class MainActivity : AppCompatActivity(), LocationListener {
             updateLightSensorUi(lux, category, lightSensorHelper.isUsingFallback)
         }
 
-        // Setup Accelerometer & Proximity Sensor Helper (with safe fallback)
+        // Setup Accelerometer Sensor Helper (with safe fallback)
         motionProximityHelper = MotionProximitySensorHelper(
             context = this,
             onMotionChanged = { motion -> updateMotionUi(motion) },
-            onProximityChanged = { proximity -> updateProximityUi(proximity) }
+            onProximityChanged = { _ -> }
         )
+
+        initCameraSensorStatus()
 
         // Setup Map View with Esri World Street Map (Free without API key)
         val esriTileSource = object : OnlineTileSourceBase(
@@ -348,10 +352,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
         if (!::viewProfile.isInitialized) return
         val gps = lastLocation?.let { String.format(Locale.US, "GPS: %.5f, %.5f", it.latitude, it.longitude) }
             ?: "GPS: belum tersedia"
-        val light = if (::lightSensorHelper.isInitialized) "${lightSensorHelper.currentLux.toInt()} lux · ${lightSensorHelper.lightCategory}" else "memuat"
+        val light = if (::lightSensorHelper.isInitialized) "${lightSensorHelper.currentLux.toInt()} lux (${lightSensorHelper.lightCategory})" else "memuat"
         val motion = if (::motionProximityHelper.isInitialized) motionProximityHelper.currentMotion.statusLabel else "memuat"
         viewProfile.findViewById<TextView>(R.id.tvProfileDevice).text =
-            "$gps\nSensor cahaya: $light\nSensor gerak: $motion\nTempat tersimpan: ${allCulinarySpots.size}"
+            "$gps\nSensor Kamera: $lastCameraStatusText\nSensor Cahaya: $light\nSensor Gerak: $motion\nTempat tersimpan: ${allCulinarySpots.size}"
     }
 
     private fun returnToLogin(reset: Boolean) {
@@ -385,6 +389,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 0
             )
             viewAi.setPadding(0, bars.top, 0, 0)
+            viewProfile.setPadding(0, bars.top, 0, 0)
 
             insets
         }
@@ -419,15 +424,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         btnStart = viewGps.findViewById(R.id.btnStart)
         btnStop = viewGps.findViewById(R.id.btnStop)
         btnTutup = viewGps.findViewById(R.id.btnTutup)
+        tvCameraSensorBadge = viewGps.findViewById(R.id.tvCameraSensorBadge)
+        tvCameraSensorStatus = viewGps.findViewById(R.id.tvCameraSensorStatus)
+        btnTestCamera = viewGps.findViewById(R.id.btnTestCamera)
         tvLightStatus = viewGps.findViewById(R.id.tvLightStatus)
         tvLightCategoryBadge = viewGps.findViewById(R.id.tvLightCategoryBadge)
         tvLightFallbackNote = viewGps.findViewById(R.id.tvLightFallbackNote)
         tvMotionBadge = viewGps.findViewById(R.id.tvMotionBadge)
         tvMotionStatus = viewGps.findViewById(R.id.tvMotionStatus)
         tvMotionFallbackNote = viewGps.findViewById(R.id.tvMotionFallbackNote)
-        tvProximityBadge = viewGps.findViewById(R.id.tvProximityBadge)
-        tvProximityStatus = viewGps.findViewById(R.id.tvProximityStatus)
-        tvProximityFallbackNote = viewGps.findViewById(R.id.tvProximityFallbackNote)
     }
 
     private fun bindCulinaryTabViews() {
@@ -439,9 +444,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private fun bindAiTabViews() {
         tvAiContextGps = viewAi.findViewById(R.id.tvAiContextGps)
+        tvAiContextCamera = viewAi.findViewById(R.id.tvAiContextCamera)
         tvAiContextLight = viewAi.findViewById(R.id.tvAiContextLight)
         tvAiContextMotion = viewAi.findViewById(R.id.tvAiContextMotion)
-        tvAiContextProximity = viewAi.findViewById(R.id.tvAiContextProximity)
         tvAiContextNearest = viewAi.findViewById(R.id.tvAiContextNearest)
         tvAiContextSelected = viewAi.findViewById(R.id.tvAiContextSelected)
         chipPromptLight = viewAi.findViewById(R.id.chipPromptLight)
@@ -468,6 +473,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         btnStart.setOnClickListener { startGpsTracking() }
         btnStop.setOnClickListener { stopGpsTracking() }
         btnTutup.setOnClickListener { showExitConfirmationDialog() }
+        btnTestCamera.setOnClickListener { launchCameraWithPermission() }
         btnCopyCoordinates.setOnClickListener { copyCurrentCoordinates() }
         btnCenterFromGps.setOnClickListener { centerMapFromGpsTab() }
         btnClearRoute.setOnClickListener { clearCurrentRoute() }
@@ -521,6 +527,12 @@ class MainActivity : AppCompatActivity(), LocationListener {
             selectedImageBase64 = null
             ivSelectedPhoto.setImageDrawable(null)
             layoutImagePreview.visibility = View.GONE
+            lastCameraStatusText = if (isCameraHardwareAvailable) {
+                "Kamera tersedia (belum ada foto)"
+            } else {
+                "Kamera tidak tersedia di perangkat ini"
+            }
+            updateCameraSensorUi()
         }
 
         btnSendAi.setOnClickListener { sendAiQuery() }
@@ -537,14 +549,60 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private fun showImageSourceChooser() {
         val options = arrayOf("Pilih dari Galeri", "Ambil Foto dengan Kamera")
         MaterialAlertDialogBuilder(this)
-            .setTitle("Unggah Foto ke LokaRasa AI")
+            .setTitle("Unggah Foto ke Loka Rasa AI")
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> imagePickerLauncher.launch("image/*")
-                    1 -> cameraPreviewLauncher.launch(null)
+                    1 -> launchCameraWithPermission()
                 }
             }
             .show()
+    }
+
+    private fun initCameraSensorStatus() {
+        isCameraHardwareAvailable = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+        lastCameraStatusText = if (isCameraHardwareAvailable) {
+            "Kamera tersedia (belum ada foto diambil)"
+        } else {
+            "Kamera tidak tersedia di perangkat ini"
+        }
+        updateCameraSensorUi()
+    }
+
+    private fun updateCameraSensorUi() {
+        if (!::tvCameraSensorBadge.isInitialized) return
+        if (!isCameraHardwareAvailable) {
+            tvCameraSensorBadge.text = "Tidak Ada"
+            tvCameraSensorBadge.setBackgroundResource(R.drawable.bg_badge_accent)
+            btnTestCamera.isEnabled = false
+        } else if (selectedImageBase64 != null) {
+            tvCameraSensorBadge.text = "Foto Siap"
+            tvCameraSensorBadge.setBackgroundResource(R.drawable.bg_badge_accent)
+            btnTestCamera.isEnabled = true
+        } else {
+            tvCameraSensorBadge.text = "Siap"
+            tvCameraSensorBadge.setBackgroundResource(R.drawable.bg_badge_primary)
+            btnTestCamera.isEnabled = true
+        }
+        tvCameraSensorStatus.text = lastCameraStatusText
+        updateAiContextCard()
+        updateProfileSummary()
+    }
+
+    private fun launchCameraWithPermission() {
+        if (!isCameraHardwareAvailable) {
+            Toast.makeText(this, "Perangkat ini tidak memiliki sensor kamera.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CAMERA),
+                CAMERA_PERMISSION_REQUEST_CODE
+            )
+            return
+        }
+        cameraPreviewLauncher.launch(null)
     }
 
     private fun handleSelectedImageUri(uri: Uri) {
@@ -564,6 +622,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private fun handleCapturedBitmap(bitmap: Bitmap) {
         encodeAndShowPreview(bitmap, "Foto kamera siap dianalisis AI.")
+        lastCameraStatusText = "Foto berhasil ditangkap kamera (${bitmap.width}x${bitmap.height} px) & siap dianalisis AI"
+        updateCameraSensorUi()
+        Toast.makeText(this, "Foto berhasil ditangkap oleh sensor kamera.", Toast.LENGTH_SHORT).show()
     }
 
     private fun encodeAndShowPreview(bitmap: Bitmap, statusLabel: String) {
@@ -608,7 +669,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
         lifecycleScope.launch {
             val motion = motionProximityHelper.currentMotion
-            val proximity = motionProximityHelper.currentProximity
             val motionSummary = String.format(
                 Locale.US,
                 "%s (delta %.2f m/s², X=%.2f Y=%.2f Z=%.2f%s)",
@@ -618,13 +678,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 motion.y,
                 motion.z,
                 if (motion.isFallback) ", fallback" else ""
-            )
-            val proximitySummary = String.format(
-                Locale.US,
-                "%s (%.1f cm%s)",
-                proximity.statusLabel,
-                proximity.distanceCm,
-                if (proximity.isFallback) ", fallback" else ""
             )
 
             val result = GeminiAssistantService.askGemini(
@@ -636,7 +689,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 lightCategory = lightSensorHelper.lightCategory,
                 isLightFallback = lightSensorHelper.isUsingFallback,
                 motionSummary = motionSummary,
-                proximitySummary = proximitySummary,
+                cameraSummary = lastCameraStatusText,
                 spots = allCulinarySpots,
                 selectedSpot = selectedSpot,
                 userPrompt = effectivePrompt,
@@ -701,6 +754,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         viewGps.visibility = if (targetView === viewGps) View.VISIBLE else View.GONE
         viewCulinary.visibility = if (targetView === viewCulinary) View.VISIBLE else View.GONE
         viewAi.visibility = if (targetView === viewAi) View.VISIBLE else View.GONE
+        viewProfile.visibility = if (targetView === viewProfile) View.VISIBLE else View.GONE
     }
 
     private fun updateLightSensorUi(lux: Float, category: String, isFallback: Boolean) {
@@ -730,21 +784,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         )
         tvMotionFallbackNote.visibility = if (motion.isFallback) View.VISIBLE else View.GONE
         updateAiContextCard()
-    }
-
-    private fun updateProximityUi(proximity: ProximityState) {
-        tvProximityBadge.text = if (proximity.isNear) "Dekat" else "Terbuka"
-        tvProximityBadge.setBackgroundResource(
-            if (proximity.isNear) R.drawable.bg_badge_accent else R.drawable.bg_badge_primary
-        )
-        tvProximityStatus.text = String.format(
-            Locale.getDefault(),
-            "Jarak Sensor: %.1f cm • %s",
-            proximity.distanceCm,
-            proximity.statusLabel
-        )
-        tvProximityFallbackNote.visibility = if (proximity.isFallback) View.VISIBLE else View.GONE
-        updateAiContextCard()
+        updateProfileSummary()
     }
 
     private fun updateGpsStatusBadges(active: Boolean) {
@@ -834,6 +874,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
 
         val fallbackNote = if (lightSensorHelper.isUsingFallback) " [fallback]" else ""
+        tvAiContextCamera.text = "Kamera: $lastCameraStatusText"
         tvAiContextLight.text = String.format(
             Locale.getDefault(),
             "Cahaya: %.1f lux (%s)%s",
@@ -845,16 +886,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val motion = motionProximityHelper.currentMotion
         val motionFallback = if (motion.isFallback) " [fallback]" else ""
         tvAiContextMotion.text = "Gerak: ${motion.statusLabel}$motionFallback"
-
-        val proximity = motionProximityHelper.currentProximity
-        val proxFallback = if (proximity.isFallback) " [fallback]" else ""
-        tvAiContextProximity.text = String.format(
-            Locale.getDefault(),
-            "Proximity: %s (%.1f cm)%s",
-            proximity.statusLabel,
-            proximity.distanceCm,
-            proxFallback
-        )
 
         val nearest = allCulinarySpots.firstOrNull()
         tvAiContextNearest.text = if (nearest != null) {
@@ -1253,8 +1284,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private fun showExitConfirmationDialog() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Tutup Aplikasi LokaRasa?")
-            .setMessage("Pelacakan GPS (LocationManager) dan sensor cahaya akan dihentikan sebelum aplikasi ditutup.")
+            .setTitle("Tutup Aplikasi Loka Rasa?")
+            .setMessage("Pelacakan GPS (LocationManager) dan sensor perangkat akan dihentikan sebelum aplikasi ditutup.")
             .setNegativeButton("Batal", null)
             .setPositiveButton("Ya, Tutup") { _, _ ->
                 stopGpsTracking()
@@ -1292,6 +1323,12 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 Toast.makeText(this, "Izin lokasi diberikan!", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Izin lokasi ditolak!", Toast.LENGTH_SHORT).show()
+            }
+        } else if (requestCode == CAMERA_PERMISSION_REQUEST_CODE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                cameraPreviewLauncher.launch(null)
+            } else {
+                Toast.makeText(this, "Izin kamera ditolak. Anda tetap bisa memilih foto dari galeri.", Toast.LENGTH_SHORT).show()
             }
         }
     }

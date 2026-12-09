@@ -8,23 +8,40 @@
     android:paddingHorizontal="16dp"
     android:paddingTop="16dp">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
-        android:text="Katalog Kuliner"
-        android:textColor="@color/color_primary"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvCulinarySummary"
+    <!-- Deep Botanical Green Header Banner -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:text="Tempat kuliner kurasi sekitar ITS Surabaya &amp; data real-time Overpass API, diurutkan dari posisi Anda."
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        app:cardBackgroundColor="@color/color_primary"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Katalog Kuliner Loka Rasa"
+                android:textColor="@color/white"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCulinarySummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Tempat kuliner nyata sekitar ITS Surabaya &amp; data real-time Overpass API, diurutkan dari posisi Anda."
+                android:textColor="#E6EFECE9"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnFetchOsmCulinary"
@@ -38,7 +55,7 @@
         android:textColor="@color/white"
         android:textSize="14sp"
         android:textStyle="bold"
-        app:backgroundTint="@color/color_primary"
+        app:backgroundTint="@color/color_accent"
         app:cornerRadius="12dp"
         app:icon="@drawable/ic_search"
         app:iconSize="18dp"

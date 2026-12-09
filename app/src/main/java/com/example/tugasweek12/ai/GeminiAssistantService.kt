@@ -47,7 +47,7 @@ object GeminiAssistantService {
         lightCategory: String,
         isLightFallback: Boolean,
         motionSummary: String = "Diam / Stasioner",
-        proximitySummary: String = "Terbuka / Siap Pakai",
+        cameraSummary: String = "Kamera tersedia (belum ada foto)",
         spots: List<CulinarySpot>,
         selectedSpot: CulinarySpot? = null,
         userPrompt: String,
@@ -74,7 +74,7 @@ object GeminiAssistantService {
             lightCategory = lightCategory,
             isLightFallback = isLightFallback,
             motionSummary = motionSummary,
-            proximitySummary = proximitySummary,
+            cameraSummary = cameraSummary,
             spots = spots,
             selectedSpot = selectedSpot,
             userPrompt = userPrompt,
@@ -171,7 +171,7 @@ object GeminiAssistantService {
         lightCategory: String,
         isLightFallback: Boolean,
         motionSummary: String,
-        proximitySummary: String,
+        cameraSummary: String,
         spots: List<CulinarySpot>,
         selectedSpot: CulinarySpot?,
         userPrompt: String,
@@ -251,21 +251,21 @@ object GeminiAssistantService {
         }
 
         val systemInstructionText = """
-            Kamu adalah LokaRasa AI, asisten kuliner & navigasi kampus sekitar ITS Surabaya, Keputih, Gebang, dan Mulyosari.
+            Kamu adalah Loka Rasa AI, asisten kuliner & navigasi kampus sekitar ITS Surabaya, Keputih, Gebang, dan Mulyosari.
             Aturan jawaban:
-            - Gunakan bahasa Indonesia yang natural, hangat, dan mudah dibaca.
+            - Gunakan bahasa Indonesia yang natural, bersih tanpa emoji, dan mudah dibaca.
             - Format jawaban terstruktur dengan poin-poin ringkas (tidak bertele-tele).
-            - Langsung rekomendasikan tempat kuliner nyata dari daftar konteks beserta alasan kecocokan dengan koordinat GPS dan kondisi cahaya (lux/siang/malam/indoor).
+            - Langsung rekomendasikan tempat kuliner nyata dari daftar konteks beserta alasan kecocokan dengan koordinat GPS, kondisi cahaya (lux/siang/malam), dan status gerak pengguna.
             - Sebutkan menu makanan/minuman nyata, kisaran harga, dan saran singkat arah rutenya (misal: ketuk tombol Rute untuk jalur OSRM di tab Peta).
-            - Jika ada foto makanan/menu/suasana yang dilampirkan, analisis foto tersebut terlebih dahulu lalu hubungkan dengan pilihan kuliner sekitar.
+            - Jika ada foto makanan/menu/suasana dari kamera/galeri yang dilampirkan, analisis foto tersebut terlebih dahulu lalu hubungkan dengan pilihan kuliner sekitar.
         """.trimIndent()
 
         val userContextPrompt = """
             [KONTEKS PERANGKAT SAAT INI]
             - Status GPS: $gpsContext
+            - Sensor Kamera: $cameraSummary
             - Sensor Cahaya (TYPE_LIGHT): $lightContext
             - Sensor Gerak (TYPE_ACCELEROMETER): $motionSummary
-            - Sensor Jarak Dekat (TYPE_PROXIMITY): $proximitySummary
             - Daftar Tempat Kuliner Terdekat:
             $spotsContext$selectedSpotContext
             [PERTANYAAN PENGGUNA]

@@ -66,9 +66,9 @@ class LightSensorHelper(
 
     private fun categorizeLux(lux: Float): String {
         return when {
-            lux < 50f -> "Redup / Malam / Indoor"
+            lux < 50f -> "Redup / Malam"
             lux <= 500f -> "Cahaya Sedang"
-            else -> "Terang / Siang / Outdoor"
+            else -> "Terang / Siang"
         }
     }
 }

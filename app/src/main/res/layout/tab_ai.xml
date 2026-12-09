@@ -12,23 +12,39 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:text="LokaRasa AI"
-            android:textColor="@color/color_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <!-- Deep Botanical Green Header Banner -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            android:text="Asisten kuliner berbasis Gemini API yang membaca koordinat GPS, sensor cahaya, gerak, proximity, serta katalog kuliner terdekat."
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            app:cardBackgroundColor="@color/color_primary"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Loka Rasa AI"
+                    android:textColor="@color/white"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Asisten kuliner berbasis Gemini API yang membaca GPS, sensor Kamera, Cahaya, Gerak, dan katalog kuliner terdekat."
+                    android:textColor="#E6EFECE9"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Active Context Summary Card -->
         <com.google.android.material.card.MaterialCardView
@@ -51,7 +67,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Konteks Aktif Perangkat"
+                    android:text="Konteks Aktif Perangkat (GPS &amp; 3 Sensor)"
                     android:textColor="@color/color_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -62,6 +78,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="GPS: Belum dimulai (default sekitar ITS)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvAiContextCamera"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="Kamera: Siap (belum ada foto)"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
 
@@ -79,16 +104,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
-                    android:text="Gerak: Diam / Stasioner"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvAiContextProximity"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="Proximity: Terbuka / Siap Pakai"
+                    android:text="Gerak: Diam"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
 
@@ -142,7 +158,7 @@
                     android:text="Cocok dengan cahaya &amp; lokasi"
                     android:textColor="@color/text_primary"
                     app:chipBackgroundColor="@color/bg_surface"
-                    app:chipStrokeColor="@color/border_color"
+                    app:chipStrokeColor="@color/color_accent"
                     app:chipStrokeWidth="1dp" />
 
                 <com.google.android.material.chip.Chip
@@ -335,7 +351,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Hasil Rekomendasi AI"
+                        android:text="Hasil Rekomendasi Loka Rasa AI"
                         android:textColor="@color/color_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -356,7 +372,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:lineSpacingExtra="5dp"
-                    android:text="Pilih prompt cepat di atas atau tulis pertanyaan Anda, lalu ketuk Kirim ke AI untuk mendapatkan rekomendasi kuliner yang sesuai dengan posisi GPS &amp; kondisi cahaya saat ini."
+                    android:text="Pilih prompt cepat di atas atau tulis pertanyaan Anda, lalu ketuk Kirim ke AI untuk mendapatkan rekomendasi kuliner yang sesuai dengan posisi GPS dan 3 sensor saat ini."
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
             </LinearLayout>

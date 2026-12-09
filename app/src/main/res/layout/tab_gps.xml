@@ -12,43 +12,59 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="GPS &amp; Sensor Cahaya"
-                android:textColor="@color/color_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvGpsTabStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_accent"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="GPS Dihentikan"
-                android:textColor="@color/white"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
+        <!-- Deep Botanical Green Header Banner -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            android:text="Lacak posisi Anda secara langsung dengan LocationManager &amp; LocationListener serta pantau pencahayaan sekitar."
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            app:cardBackgroundColor="@color/color_primary"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="GPS &amp; 3 Sensor"
+                        android:textColor="@color/white"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvGpsTabStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_accent"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:text="GPS Dihentikan"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Pantau koordinat LocationManager serta 3 sensor perangkat: Kamera, Cahaya (lux), dan Gerak (Accelerometer)."
+                    android:textColor="#E6EFECE9"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Friendly Function Explanation Card -->
         <com.google.android.material.card.MaterialCardView
@@ -79,13 +95,13 @@
                         android:layout_height="20dp"
                         android:contentDescription="Info GPS"
                         android:src="@drawable/ic_gps"
-                        app:tint="@color/color_primary" />
+                        app:tint="@color/color_accent" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Apa Fungsi Koordinat GPS?"
+                        android:text="Kegunaan Koordinat GPS"
                         android:textColor="@color/color_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -96,7 +112,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:lineSpacingExtra="4dp"
-                    android:text="Lintang (Latitude) &amp; Bujur (Longitude) adalah titik koordinat posisimu saat ini yang dipakai aplikasi untuk:\n(1) Menandai titik posisimu sekarang di Peta,\n(2) Menghitung jarak &amp; menggambar rute ke tempat kuliner,\n(3) Menjadi acuan mencari tempat kuliner sekitar,\n(4) Memberi tahu LokaRasa AI posisimu saat memberi rekomendasi."
+                    android:text="Lintang (Latitude) &amp; Bujur (Longitude) adalah titik posisimu saat ini yang dipakai untuk:\n1. Menandai posisimu dengan pin di Peta,\n2. Menghitung jarak &amp; rute jalan ke tempat kuliner,\n3. Menjadi acuan mencari tempat sekitar,\n4. Memberi tahu Loka Rasa AI posisimu saat memberi rekomendasi."
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -214,7 +230,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Helper Action Buttons: Salin Koordinat & Pusatkan Peta -->
+                <!-- Helper Action Buttons -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -373,7 +389,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 3 Control Buttons: Start, Stop, Tutup (minHeight 48dp) -->
+                <!-- 3 Control Buttons: Start, Stop, Tutup -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -440,7 +456,100 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Sensor 1: Light Sensor Card -->
+        <!-- Sensor 1: Camera Sensor Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/bg_surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_color"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Sensor Kamera"
+                        android:src="@drawable/ic_camera"
+                        app:tint="@color/color_primary" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="1. Sensor Kamera"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCameraSensorBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_primary"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="Siap"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="Menangkap gambar makanan, menu, atau suasana tempat sekitar untuk dianalisis langsung oleh Loka Rasa AI."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvCameraSensorStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_card_subtle"
+                    android:padding="12dp"
+                    android:text="Kamera tersedia • Belum ada foto diambil"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTestCamera"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Ambil Foto dengan Kamera"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/color_accent"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_camera"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/white" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Sensor 2: Light Sensor Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -476,9 +585,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="Sensor Cahaya (TYPE_LIGHT)"
+                        android:text="2. Sensor Cahaya (TYPE_LIGHT)"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -498,7 +607,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="Membaca intensitas pencahayaan sekitar (lux) agar LokaRasa AI dapat menyesuaikan rekomendasi tempat makan indoor, malam, atau outdoor."
+                    android:text="Membaca intensitas cahaya sekitar (lux) agar Loka Rasa AI menyesuaikan rekomendasi tempat makan siang/outdoor atau malam/indoor."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -510,7 +619,7 @@
                     android:padding="12dp"
                     android:text="Intensitas: Mengukur..."
                     android:textColor="@color/text_primary"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -525,11 +634,10 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Sensor 2: Accelerometer (Gerak / Percepatan) Card -->
+        <!-- Sensor 3: Accelerometer (Gerak / Percepatan) Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
             app:cardBackgroundColor="@color/bg_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
@@ -561,7 +669,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="Sensor Gerak (TYPE_ACCELEROMETER)"
+                        android:text="3. Sensor Gerak (TYPE_ACCELEROMETER)"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -583,7 +691,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="Membaca percepatan sumbu X, Y, Z untuk mendeteksi apakah pengguna sedang diam atau berjalan sehingga AI bisa menyarankan tempat yang paling pas."
+                    android:text="Membaca percepatan sumbu X, Y, Z untuk mengetahui apakah pengguna sedang diam atau berjalan sehingga rekomendasi AI lebih akurat."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -604,90 +712,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Mode fallback aktif karena sensor akselerometer tidak tersedia di perangkat ini."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Sensor 3: Proximity (Jarak Dekat) Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/bg_surface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/border_color"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:contentDescription="Sensor Proximity"
-                        android:src="@drawable/ic_gps"
-                        app:tint="@color/color_accent" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="Sensor Jarak Dekat (TYPE_PROXIMITY)"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvProximityBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge_primary"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="Terbuka"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:text="Mendeteksi jarak benda di depan layar (cm) untuk mengetahui apakah ponsel sedang terbuka digunakan atau tertutup di dalam saku."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvProximityStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_subtle"
-                    android:padding="12dp"
-                    android:text="Jarak Sensor: 5.0 cm • Terbuka / Siap Pakai"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvProximityFallbackNote"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Mode fallback aktif karena sensor proximity tidak tersedia di perangkat ini."
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp"
                     android:visibility="gone" />
