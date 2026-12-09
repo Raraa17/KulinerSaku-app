@@ -18,10 +18,10 @@
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="14dp"
         android:paddingTop="12dp">
 
-        <!-- Floating Search Bar -->
+        <!-- Floating Search Pill -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -90,10 +90,10 @@
                 android:id="@+id/tvGpsStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_accent"
+                android:background="@drawable/bg_badge_primary"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingHorizontal="11dp"
+                android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
                 android:text="GPS: Nonaktif"
                 android:textColor="@color/white"
@@ -104,11 +104,11 @@
                 android:id="@+id/tvMapLightStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:background="@drawable/bg_badge_neutral"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingHorizontal="11dp"
+                android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
                 android:text="Cahaya: -- lux"
                 android:textColor="@color/text_primary"
@@ -148,23 +148,23 @@
         android:layout_alignParentEnd="true"
         android:layout_alignWithParentIfMissing="true"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="14dp"
         android:contentDescription="Center Peta ke GPS"
         android:src="@drawable/ic_gps"
         app:backgroundTint="@color/bg_surface"
         app:borderWidth="1dp"
         app:elevation="3dp"
-        app:fabSize="normal"
+        app:fabSize="mini"
         app:tint="@color/color_primary" />
 
-    <!-- Floating Bottom Spot / Route Card -->
+    <!-- Floating Bottom Spot / Route Card (Matches Map Reference) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardMapInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_margin="12dp"
-        android:visibility="gone"
+        android:layout_margin="14dp"
+        android:visibility="visible"
         app:cardBackgroundColor="@color/bg_surface"
         app:cardCornerRadius="20dp"
         app:cardElevation="4dp"
@@ -177,6 +177,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- Top Row: Icon + Title + Subtitle + Close -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -184,12 +185,13 @@
                 android:orientation="horizontal">
 
                 <ImageView
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
                     android:background="@drawable/bg_card_subtle"
-                    android:contentDescription="Logo Loka Rasa"
-                    android:padding="4dp"
-                    android:src="@drawable/ic_lokarasa_logo" />
+                    android:contentDescription="Kategori Kuliner"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_restaurant"
+                    app:tint="@color/color_primary" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -206,7 +208,7 @@
                         android:maxLines="1"
                         android:text="Kantin Pusat ITS"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -216,10 +218,19 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="Kantin Kampus • Jl. Teknik Mesin"
+                        android:text="Kantin Kampus | Sekitar ITS"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnMapInfoDetail"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Penjelasan Tempat"
+                    android:src="@drawable/ic_ai"
+                    app:tint="@color/color_primary" />
 
                 <ImageButton
                     android:id="@+id/btnMapInfoClose"
@@ -231,7 +242,7 @@
                     app:tint="@color/text_secondary" />
             </LinearLayout>
 
-            <!-- Badges Row: Distance + Walk Time + Price -->
+            <!-- Pill Badges Row: Distance + Walk Time -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -243,83 +254,76 @@
                     android:id="@+id/tvMapInfoWalkTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_subtle"
-                    android:paddingHorizontal="10dp"
+                    android:background="@color/warning_tint"
+                    android:paddingHorizontal="12dp"
                     android:paddingVertical="4dp"
-                    android:text="240 m • ~3 mnt jalan kaki"
-                    android:textColor="@color/color_primary"
+                    android:text="190 m"
+                    android:textColor="@color/color_accent"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvMapInfoPrice"
+                    android:id="@+id/tvMapInfoRouteDetail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_card_subtle"
-                    android:paddingHorizontal="10dp"
+                    android:background="@color/warning_tint"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingHorizontal="12dp"
                     android:paddingVertical="4dp"
-                    android:text="Rp 10k - 22k"
+                    android:text="3 mnt jalan kaki"
                     android:textColor="@color/color_accent"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvMapInfoRouteDetail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="Ketuk Lihat Rute untuk menggambar jalur jalan OSRM."
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
+            <!-- Bottom Row: Price Range Left + Terracotta "Lihat Rute" Right -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnMapInfoDetail"
-                    style="?attr/materialButtonOutlinedStyle"
+                <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:maxLines="1"
-                    android:text="Penjelasan"
-                    android:textAllCaps="false"
-                    android:textColor="@color/color_primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="12dp"
-                    app:strokeColor="@color/color_primary"
-                    app:strokeWidth="1dp" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Kisaran harga"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvMapInfoPrice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rp 10k - 22k"
+                        android:textColor="@color/color_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnMapInfoRoute"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
+                    android:minWidth="148dp"
+                    android:paddingHorizontal="20dp"
                     android:text="Lihat Rute"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/color_accent"
-                    app:cornerRadius="12dp"
-                    app:icon="@drawable/ic_route"
-                    app:iconSize="16dp"
-                    app:iconTint="@color/white" />
+                    app:cornerRadius="14dp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

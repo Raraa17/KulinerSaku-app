@@ -82,7 +82,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Sesi lokal, preferensi tema, &amp; status perangkat"
+                    android:text="Akun lokal &amp; status sensor"
                     android:textColor="#E6EFECE9"
                     android:textSize="12sp" />
             </LinearLayout>

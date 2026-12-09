@@ -8,10 +8,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.graphics.Typeface
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -36,6 +38,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -106,7 +109,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private lateinit var tvMapInfoWalkTime: TextView
     private lateinit var tvMapInfoPrice: TextView
     private lateinit var tvMapInfoRouteDetail: TextView
-    private lateinit var btnMapInfoDetail: Button
+    private lateinit var btnMapInfoDetail: ImageButton
     private lateinit var btnMapInfoRoute: Button
     private lateinit var btnMapInfoClose: ImageButton
 
@@ -185,6 +188,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private var isCameraHardwareAvailable: Boolean = true
     private var isAiRequestRunning = false
     private var pendingCameraPurpose: CameraPurpose = CameraPurpose.AI_FOOD
+    private var pendingCameraFile: File? = null
     private var currentFilterTag: String = "ALL"
     private var lastAutoThemeSwitchMs: Long = 0L
 
@@ -202,12 +206,18 @@ class MainActivity : AppCompatActivity(), LocationListener {
             uri?.let { handleSelectedImageUri(it) }
         }
 
-    private val cameraPreviewLauncher =
-        registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap: Bitmap? ->
-            bitmap?.let {
-                when (pendingCameraPurpose) {
-                    CameraPurpose.PROFILE_AVATAR -> saveAndDisplayProfileAvatar(it)
-                    CameraPurpose.AI_FOOD -> handleCapturedFoodBitmap(it)
+    private val cameraCaptureLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
+            val file = pendingCameraFile
+            if (success && file != null && file.exists()) {
+                val bitmap = decodeBitmapWithExif(file)
+                if (bitmap != null) {
+                    when (pendingCameraPurpose) {
+                        CameraPurpose.PROFILE_AVATAR -> saveAndDisplayProfileAvatar(bitmap)
+                        CameraPurpose.AI_FOOD -> handleCapturedFoodBitmap(bitmap)
+                    }
+                } else {
+                    Toast.makeText(this, "Gagal membaca hasil foto kamera.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -221,6 +231,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
         private const val THEME_LIGHT = "light"
         private const val THEME_DARK = "dark"
         private const val PROFILE_AVATAR_FILENAME = "profile_avatar.jpg"
+        private const val PROFILE_AVATAR_PATH_PREF = "profile_avatar_path"
+        private const val AI_FOOD_FILENAME = "ai_food_capture.jpg"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -302,8 +314,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         )
         rvCulinary.adapter = culinaryAdapter
 
-        refreshMapMarkers()
         updateDistances(defaultItsLocation)
+        userMarker = Marker(mapView).apply {
+            position = GeoPoint(defaultItsLocation.latitude, defaultItsLocation.longitude)
+            title = "Posisi Perkiraan (ITS)"
+            icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_user_dot)
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            mapView.overlays.add(this)
+        }
+        allCulinarySpots.firstOrNull()?.let { onSpotSelectedOnMap(it, animateCamera = false) }
         updateGpsStatusBadges(active = false)
         updateCulinarySummary()
         updateAiContextCard()
@@ -583,9 +602,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun loadSavedProfileAvatar() {
-        val avatarFile = File(filesDir, PROFILE_AVATAR_FILENAME)
+        val prefs = getSharedPreferences("lokarasa_session", MODE_PRIVATE)
+        val savedPath = prefs.getString(PROFILE_AVATAR_PATH_PREF, null)
+        val avatarFile = if (!savedPath.isNullOrBlank()) {
+            File(savedPath)
+        } else {
+            File(filesDir, PROFILE_AVATAR_FILENAME)
+        }
         if (avatarFile.exists()) {
-            val bitmap = BitmapFactory.decodeFile(avatarFile.absolutePath)
+            val bitmap = decodeBitmapWithExif(avatarFile)
             if (bitmap != null) {
                 ivProfileAvatar.setPadding(0, 0, 0, 0)
                 ivProfileAvatar.setImageBitmap(bitmap)
@@ -598,11 +623,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         try {
             val avatarFile = File(filesDir, PROFILE_AVATAR_FILENAME)
             FileOutputStream(avatarFile).use { fos ->
-                scaled.compress(Bitmap.CompressFormat.JPEG, 88, fos)
+                scaled.compress(Bitmap.CompressFormat.JPEG, 90, fos)
             }
+            getSharedPreferences("lokarasa_session", MODE_PRIVATE)
+                .edit()
+                .putString(PROFILE_AVATAR_PATH_PREF, avatarFile.absolutePath)
+                .apply()
             ivProfileAvatar.setPadding(0, 0, 0, 0)
             ivProfileAvatar.setImageBitmap(scaled)
-            Toast.makeText(this, "Foto profil berhasil diperbarui dengan kamera.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Foto profil berhasil disimpan.", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Toast.makeText(this, "Gagal menyimpan foto profil: ${e.message}", Toast.LENGTH_SHORT).show()
         }
@@ -768,7 +797,52 @@ class MainActivity : AppCompatActivity(), LocationListener {
             )
             return
         }
-        cameraPreviewLauncher.launch(null)
+        startCameraCapture()
+    }
+
+    private fun startCameraCapture() {
+        try {
+            val targetName = if (pendingCameraPurpose == CameraPurpose.PROFILE_AVATAR) {
+                PROFILE_AVATAR_FILENAME
+            } else {
+                AI_FOOD_FILENAME
+            }
+            val outputFile = File(filesDir, targetName)
+            pendingCameraFile = outputFile
+            val photoUri = FileProvider.getUriForFile(
+                this,
+                "${packageName}.fileprovider",
+                outputFile
+            )
+            cameraCaptureLauncher.launch(photoUri)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal membuka kamera: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun decodeBitmapWithExif(file: File): Bitmap? {
+        val raw = BitmapFactory.decodeFile(file.absolutePath) ?: return null
+        return try {
+            val exif = ExifInterface(file.absolutePath)
+            val orientation = exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+            val degrees = when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+            if (degrees == 0f) {
+                raw
+            } else {
+                val matrix = Matrix().apply { postRotate(degrees) }
+                Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
+            }
+        } catch (_: Exception) {
+            raw
+        }
     }
 
     private fun handleSelectedImageUri(uri: Uri) {
@@ -789,8 +863,16 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun handleCapturedFoodBitmap(bitmap: Bitmap) {
-        encodeAndShowPreview(bitmap, "Foto kamera siap dianalisis AI.")
-        lastCameraStatusText = "Foto kamera terlampir (${bitmap.width}x${bitmap.height})"
+        val scaled = scaleBitmapIfNeeded(bitmap)
+        try {
+            val foodFile = File(filesDir, AI_FOOD_FILENAME)
+            FileOutputStream(foodFile).use { fos ->
+                scaled.compress(Bitmap.CompressFormat.JPEG, 88, fos)
+            }
+        } catch (_: Exception) {
+        }
+        encodeAndShowPreview(scaled, "Foto kamera siap dianalisis AI.")
+        lastCameraStatusText = "Foto kamera terlampir (${scaled.width}x${scaled.height})"
         updateCameraStatusUi()
     }
 
@@ -994,10 +1076,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
             tvGpsTabStatus.setBackgroundResource(R.drawable.bg_badge_primary)
 
             tvGpsTrackingDetail.text = if (hasFix) {
-                val timeNote = lastGpsUpdateTime?.let { " ($it)" } ?: ""
-                "GPS Aktif — Koordinat diperbarui$timeNote."
+                val timeNote = lastGpsUpdateTime?.let { " • $it" } ?: ""
+                "GPS Aktif$timeNote"
             } else {
-                "Menunggu sinyal GPS... Pastikan lokasi perangkat aktif dan berada di area terbuka."
+                "Menunggu sinyal GPS..."
             }
         } else {
             tvGpsStatus.text = "GPS: Nonaktif"
@@ -1006,9 +1088,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
             tvGpsTabStatus.setBackgroundResource(R.drawable.bg_badge_accent)
 
             tvGpsTrackingDetail.text = if (lastLocation != null) {
-                "GPS Dihentikan — Menampilkan koordinat terakhir yang tersimpan."
+                "GPS Dihentikan — Koordinat terakhir tersimpan"
             } else {
-                "GPS Dihentikan — Tekan Start di bawah untuk mulai melacak posisi."
+                "GPS Dihentikan — Tekan Start untuk melacak"
             }
         }
         updateAiContextCard()
@@ -1123,11 +1205,18 @@ class MainActivity : AppCompatActivity(), LocationListener {
         mapView.overlays.removeAll(markersToRemove)
 
         for (spot in allCulinarySpots) {
-            val badgePrefix = if (spot.isRealtimeOsm) "[OSM] " else ""
+            val isSelected = selectedSpot?.name == spot.name &&
+                selectedSpot?.latitude == spot.latitude &&
+                selectedSpot?.longitude == spot.longitude
+            val pinDrawable = ContextCompat.getDrawable(
+                this,
+                if (isSelected) R.drawable.ic_pin_selected else R.drawable.ic_pin_kuliner
+            )
             val marker = Marker(mapView).apply {
                 position = GeoPoint(spot.latitude, spot.longitude)
-                title = badgePrefix + spot.name
+                title = spot.name
                 snippet = "${spot.category} • ${spot.priceRange}"
+                icon = pinDrawable
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 setOnMarkerClickListener { clickedMarker, _ ->
                     clickedMarker.showInfoWindow()
@@ -1140,8 +1229,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
         mapView.invalidate()
     }
 
-    private fun onSpotSelectedOnMap(spot: CulinarySpot) {
+    private fun onSpotSelectedOnMap(spot: CulinarySpot, animateCamera: Boolean = true) {
         selectedSpot = spot
+        refreshMapMarkers()
         updateAiContextCard()
 
         val distMeters = if (spot.distanceMeters >= 0f) spot.distanceMeters else 0f
@@ -1154,11 +1244,13 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
         tvMapInfoTitle.text = spot.name
         tvMapInfoMeta.text = "${spot.category} • ${spot.address}"
-        tvMapInfoWalkTime.text = "$distLabel • ~$walkMinutes mnt jalan kaki"
+        tvMapInfoWalkTime.text = distLabel
+        tvMapInfoRouteDetail.text = "$walkMinutes mnt jalan kaki"
         tvMapInfoPrice.text = spot.priceRange
-        tvMapInfoRouteDetail.text = "Ketuk Lihat Rute untuk menggambar jalur jalan OSRM."
         cardMapInfo.visibility = View.VISIBLE
-        mapView.controller.animateTo(GeoPoint(spot.latitude, spot.longitude))
+        if (animateCamera) {
+            mapView.controller.animateTo(GeoPoint(spot.latitude, spot.longitude))
+        }
     }
 
     private fun fetchRealtimeOsmSpots(lat: Double, lon: Double) {
@@ -1314,11 +1406,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
             userMarker = Marker(mapView).apply {
                 title = "Posisi Saya"
                 snippet = String.format(Locale.US, "Lat: %.6f, Lon: %.6f", lat, lon)
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_user_dot)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 mapView.overlays.add(this)
             }
         } else {
+            userMarker?.title = "Posisi Saya"
             userMarker?.snippet = String.format(Locale.US, "Lat: %.6f, Lon: %.6f", lat, lon)
+            userMarker?.icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_user_dot)
+            userMarker?.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         }
         userMarker?.position = geoPoint
         mapView.invalidate()
@@ -1388,9 +1484,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val compactSteps = routeInfo.stepsSummary.replace("\n", " • ").trim()
         tvMapInfoTitle.text = spot.name
         tvMapInfoMeta.text = "${spot.category} • ${spot.address}"
-        tvMapInfoWalkTime.text = String.format(Locale.getDefault(), "%.2f km • Estimasi %d mnt", distKm, durMin)
+        tvMapInfoWalkTime.text = String.format(Locale.getDefault(), "%.2f km", distKm)
+        tvMapInfoRouteDetail.text = if (compactSteps.isNotEmpty()) "$durMin mnt • $compactSteps" else "$durMin mnt berkendara"
         tvMapInfoPrice.text = spot.priceRange
-        tvMapInfoRouteDetail.text = compactSteps.ifEmpty { "Ikuti jalur yang ditandai di peta." }
         cardMapInfo.visibility = View.VISIBLE
 
         showRouteSummaryDialog(spot, distKm, durMin, routeInfo.stepsSummary)
@@ -1543,7 +1639,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
             }
         } else if (requestCode == CAMERA_PERMISSION_REQUEST_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                cameraPreviewLauncher.launch(null)
+                startCameraCapture()
             } else {
                 Toast.makeText(this, "Izin kamera ditolak. Anda tetap bisa memilih foto dari galeri.", Toast.LENGTH_SHORT).show()
             }
