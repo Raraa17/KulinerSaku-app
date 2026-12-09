@@ -11,105 +11,132 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top Floating Status Badges (Brand + GPS + Cahaya) -->
+    <!-- Top Floating Search Bar + Status Pills -->
     <LinearLayout
         android:id="@+id/layoutMapBadges"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:paddingHorizontal="12dp"
         android:paddingTop="12dp">
 
-        <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_badge_neutral"
-            android:contentDescription="Logo LokaRasa"
-            android:padding="4dp"
-            android:src="@drawable/ic_lokarasa_logo" />
+        <!-- Floating Search Bar -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            app:cardBackgroundColor="@color/bg_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="3dp"
+            app:strokeColor="@color/border_color"
+            app:strokeWidth="1dp">
 
-        <TextView
-            android:id="@+id/tvGpsStatus"
-            android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Cari kuliner"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/color_primary" />
+
+                <EditText
+                    android:id="@+id/etMapSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="Cari kuliner sekitar ITS..."
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFetchOsmMap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="Cari"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/color_primary"
+                    app:cornerRadius="17dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Compact Status Pills Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_badge_accent"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="7dp"
-            android:text="GPS: Nonaktif"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvMapLightStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_badge_neutral"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="7dp"
-            android:text="Cahaya: Mengukur..."
-            android:textColor="@color/text_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvGpsStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_badge_accent"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="6dp"
+                android:text="GPS: Nonaktif"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-    <!-- Action Bar Row Below Badges -->
-    <LinearLayout
-        android:id="@+id/layoutMapActions"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/layoutMapBadges"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        android:paddingTop="8dp">
+            <TextView
+                android:id="@+id/tvMapLightStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_badge_neutral"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="6dp"
+                android:text="Cahaya: -- lux"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnFetchOsmMap"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="14dp"
-            android:text="Cari Sekitar"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/color_primary"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_search"
-            app:iconSize="16dp"
-            app:iconTint="@color/white" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClearRoute"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="14dp"
-            android:text="Hapus Rute"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            app:backgroundTint="@color/danger_red"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_close"
-            app:iconSize="16dp"
-            app:iconTint="@color/white" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClearRoute"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Hapus Rute"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:backgroundTint="@color/danger_red"
+                app:cornerRadius="17dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Center Map FAB -->
@@ -126,11 +153,11 @@
         android:src="@drawable/ic_gps"
         app:backgroundTint="@color/bg_surface"
         app:borderWidth="1dp"
-        app:elevation="2dp"
+        app:elevation="3dp"
         app:fabSize="normal"
         app:tint="@color/color_primary" />
 
-    <!-- Compact Selected Spot / Route Info Card -->
+    <!-- Floating Bottom Spot / Route Card -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardMapInfo"
         android:layout_width="match_parent"
@@ -139,8 +166,8 @@
         android:layout_margin="12dp"
         android:visibility="gone"
         app:cardBackgroundColor="@color/bg_surface"
-        app:cardCornerRadius="18dp"
-        app:cardElevation="2dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="4dp"
         app:strokeColor="@color/border_color"
         app:strokeWidth="1dp">
 
@@ -156,9 +183,18 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_card_subtle"
+                    android:contentDescription="Logo Loka Rasa"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_lokarasa_logo" />
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -168,7 +204,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="Nama Tempat Kuliner"
+                        android:text="Kantin Pusat ITS"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -178,20 +214,55 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Jarak • Estimasi waktu"
-                        android:textColor="@color/color_accent"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Kantin Kampus • Jl. Teknik Mesin"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/btnMapInfoClose"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Tutup kartu info"
                     android:src="@drawable/ic_close"
                     app:tint="@color/text_secondary" />
+            </LinearLayout>
+
+            <!-- Badges Row: Distance + Walk Time + Price -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvMapInfoWalkTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_subtle"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="240 m • ~3 mnt jalan kaki"
+                    android:textColor="@color/color_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvMapInfoPrice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_card_subtle"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Rp 10k - 22k"
+                    android:textColor="@color/color_accent"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
@@ -201,7 +272,7 @@
                 android:layout_marginTop="8dp"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:text="Ketuk Rute untuk menggambar jalur jalan OSRM."
+                android:text="Ketuk Lihat Rute untuk menggambar jalur jalan OSRM."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -239,7 +310,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:maxLines="1"
-                    android:text="Rute"
+                    android:text="Lihat Rute"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="13sp"

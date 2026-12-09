@@ -27,7 +27,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Katalog Kuliner Loka Rasa"
+                android:text="Katalog Kuliner"
                 android:textColor="@color/white"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -37,23 +37,85 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Tempat kuliner nyata sekitar ITS Surabaya &amp; data real-time Overpass API, diurutkan dari posisi Anda."
+                android:text="10 tempat makan sekitar ITS Surabaya, diurutkan dari terdekat."
                 android:textColor="#E6EFECE9"
                 android:textSize="12sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Category Filter Chips -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupCulinaryFilter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilterAll"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Semua"
+                android:textColor="@color/text_primary"
+                app:chipBackgroundColor="@color/bg_surface"
+                app:chipStrokeColor="@color/border_color"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilterKantin"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kantin ITS"
+                android:textColor="@color/text_primary"
+                app:chipBackgroundColor="@color/bg_surface"
+                app:chipStrokeColor="@color/border_color"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilterCoffee"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kopi &amp; Nugas"
+                android:textColor="@color/text_primary"
+                app:chipBackgroundColor="@color/bg_surface"
+                app:chipStrokeColor="@color/border_color"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilterBudget"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hemat &lt;15k"
+                android:textColor="@color/text_primary"
+                app:chipBackgroundColor="@color/bg_surface"
+                app:chipStrokeColor="@color/border_color"
+                app:chipStrokeWidth="1dp" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnFetchOsmCulinary"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="46dp"
         android:layout_marginBottom="10dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="Cari Tempat Sekitar (Overpass API)"
         android:textAllCaps="false"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@color/color_accent"
         app:cornerRadius="12dp"

@@ -12,13 +12,13 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Deep Botanical Green Header Banner -->
+        <!-- Deep Botanical Green Header Banner with Editable Camera Avatar -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             app:cardBackgroundColor="@color/color_primary"
-            app:cardCornerRadius="18dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -27,15 +27,46 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="18dp">
 
-                <ImageView
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:background="@drawable/bg_card_outlined"
-                    android:contentDescription="Logo Loka Rasa"
-                    android:padding="4dp"
-                    android:src="@drawable/ic_lokarasa_logo" />
+                <!-- Clickable Avatar Frame with Camera Icon -->
+                <FrameLayout
+                    android:id="@+id/layoutProfileAvatar"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        app:cardBackgroundColor="@color/bg_surface"
+                        app:cardCornerRadius="32dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/white"
+                        app:strokeWidth="2dp">
+
+                        <ImageView
+                            android:id="@+id/ivProfileAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Foto Profil"
+                            android:padding="8dp"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_lokarasa_logo" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <ImageView
+                        android:id="@+id/btnChangeProfilePhoto"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_badge_accent"
+                        android:contentDescription="Ubah Foto Profil dengan Kamera"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_camera"
+                        app:tint="@color/white" />
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -47,30 +78,30 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Profil Loka Rasa"
+                        android:text="Profil &amp; Sensor"
                         android:textColor="@color/white"
-                        android:textSize="21sp"
+                        android:textSize="20sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Akun sesi lokal, preferensi, dan ringkasan perangkat"
+                        android:text="Ketuk foto untuk ubah dengan Kamera • Sesi lokal &amp; status perangkat"
                         android:textColor="#E6EFECE9"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Account Summary Card -->
+        <!-- Account Summary & Theme Control Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             app:cardBackgroundColor="@color/bg_surface"
             app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
+            app:cardElevation="1dp"
             app:strokeColor="@color/border_color"
             app:strokeWidth="1dp">
 
@@ -113,13 +144,67 @@
                     android:id="@+id/tvProfilePreferences"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:background="@drawable/bg_card_subtle"
                     android:lineSpacingExtra="4dp"
                     android:padding="12dp"
-                    android:text="Radius pencarian: 1.6 km\nMode perjalanan: Jalan kaki / Motor"
+                    android:text="Radius pencarian: 1.6 km\nMode perjalanan: Jalan kaki"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp" />
+
+                <!-- Theme Mode Selector (Auto Sensor Cahaya / Terang / Gelap) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Tema Layar (Sensor Cahaya)"
+                    android:textColor="@color/color_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupThemeMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipThemeAuto"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Otomatis"
+                        android:textColor="@color/text_primary"
+                        app:chipBackgroundColor="@color/bg_surface_subtle"
+                        app:chipStrokeColor="@color/border_color"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipThemeLight"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Terang"
+                        android:textColor="@color/text_primary"
+                        app:chipBackgroundColor="@color/bg_surface_subtle"
+                        app:chipStrokeColor="@color/border_color"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipThemeDark"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Gelap"
+                        android:textColor="@color/text_primary"
+                        app:chipBackgroundColor="@color/bg_surface_subtle"
+                        app:chipStrokeColor="@color/border_color"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -136,10 +221,10 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="16dp"
             app:cardBackgroundColor="@color/bg_surface"
             app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
+            app:cardElevation="1dp"
             app:strokeColor="@color/border_color"
             app:strokeWidth="1dp">
 
@@ -149,10 +234,30 @@
                 android:layout_height="wrap_content"
                 android:lineSpacingExtra="6dp"
                 android:padding="16dp"
-                android:text="GPS: belum tersedia\nSensor Kamera: memuat\nSensor Cahaya: memuat\nSensor Gerak: memuat\nTempat tersimpan: 0"
+                android:text="GPS: belum tersedia\nSensor Kamera: siap\nSensor Cahaya: memuat\nSensor Gerak: memuat\nTempat tersimpan: 0"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnProfilePhotoAction"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Ambil / Ubah Foto Profil (Kamera)"
+            android:textAllCaps="false"
+            android:textColor="@color/color_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_camera"
+            app:iconSize="18dp"
+            app:iconTint="@color/color_primary"
+            app:strokeColor="@color/color_primary"
+            app:strokeWidth="1dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEditProfile"
@@ -168,7 +273,7 @@
             android:textSize="14sp"
             android:textStyle="bold"
             app:cornerRadius="12dp"
-            app:strokeColor="@color/color_primary"
+            app:strokeColor="@color/border_color"
             app:strokeWidth="1dp" />
 
         <com.google.android.material.button.MaterialButton

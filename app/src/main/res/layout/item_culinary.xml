@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/bg_surface"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp"
     app:strokeColor="@color/border_color"
     app:strokeWidth="1dp">
 
@@ -16,7 +16,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Top Badge Row: Source + Distance -->
+        <!-- Top Badge Row: Category + Distance + Price Range -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -31,9 +31,19 @@
                 android:background="@drawable/bg_badge_primary"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="Kurasi ITS"
+                android:text="Kantin Kampus"
                 android:textColor="@color/white"
                 android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSpotDistance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="250 m"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <View
@@ -42,16 +52,16 @@
                 android:layout_weight="1" />
 
             <TextView
-                android:id="@+id/tvSpotDistance"
+                android:id="@+id/tvSpotPriceRange"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="250 m"
+                android:text="Rp 10k - 22k"
                 android:textColor="@color/color_accent"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Spot Title & Meta -->
+        <!-- Spot Title & Address -->
         <TextView
             android:id="@+id/tvSpotName"
             android:layout_width="match_parent"
@@ -66,39 +76,112 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Kategori • Kisaran Harga"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Alamat lokasi"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
-        <!-- Menu & Price Preview Box -->
+        <!-- Right-Aligned Menu & Price Rows -->
         <LinearLayout
+            android:id="@+id/layoutSpotMenuRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card_subtle"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:text="Pilihan Menu &amp; Harga"
-                android:textColor="@color/color_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvSpotMenuPreview"
+            <LinearLayout
+                android:id="@+id/rowMenu1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingExtra="3dp"
-                android:text="• Nasi Ayam Penyet — Rp 15.000"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
+                android:orientation="horizontal"
+                android:paddingVertical="2dp">
+
+                <TextView
+                    android:id="@+id/tvMenu1Name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Nasi Ayam Penyet"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvMenu1Price"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Rp 15.000"
+                    android:textColor="@color/color_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowMenu2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingVertical="2dp">
+
+                <TextView
+                    android:id="@+id/tvMenu2Name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Soto Ayam"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvMenu2Price"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Rp 13.000"
+                    android:textColor="@color/color_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowMenu3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingVertical="2dp">
+
+                <TextView
+                    android:id="@+id/tvMenu3Name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Mie Goreng Jawa"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvMenu3Price"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Rp 12.000"
+                    android:textColor="@color/color_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Action Buttons: Penjelasan & Rute -->
+        <!-- Action Buttons: Detail & Rute -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -115,7 +198,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:maxLines="1"
-                android:text="Penjelasan"
+                android:text="Detail"
                 android:textAllCaps="false"
                 android:textColor="@color/color_primary"
                 android:textSize="13sp"

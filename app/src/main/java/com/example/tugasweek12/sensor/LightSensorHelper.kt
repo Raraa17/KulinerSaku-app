@@ -21,8 +21,11 @@ class LightSensorHelper(
 
     var currentLux: Float = 250f
         private set
-    var lightCategory: String = "Cahaya Sedang"
+    var lightCategory: String = "Terang (Mode Terang)"
         private set
+
+    val shouldUseDarkMode: Boolean
+        get() = currentLux < 80f
 
     fun register() {
         if (lightSensor != null) {
@@ -43,9 +46,8 @@ class LightSensorHelper(
     private fun applyFallbackReading() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         currentLux = when (hour) {
-            in 9..15 -> 820f
-            in 6..8, in 16..17 -> 260f
-            else -> 32f
+            in 6..17 -> 320f
+            else -> 35f
         }
         lightCategory = categorizeLux(currentLux)
         onLightChanged(currentLux, lightCategory)
@@ -61,14 +63,14 @@ class LightSensorHelper(
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        // Not required for TYPE_LIGHT lux categorization
+        // Not required for TYPE_LIGHT lux threshold
     }
 
     private fun categorizeLux(lux: Float): String {
-        return when {
-            lux < 50f -> "Redup / Malam"
-            lux <= 500f -> "Cahaya Sedang"
-            else -> "Terang / Siang"
+        return if (lux < 80f) {
+            "Redup (Mode Gelap)"
+        } else {
+            "Terang (Mode Terang)"
         }
     }
 }

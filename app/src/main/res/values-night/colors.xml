@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Mode Editorial Palette (Preserves Loka Rasa Identity) -->
+    <color name="bg_screen">#121615</color>
+    <color name="bg_surface">#1B2220</color>
+    <color name="bg_surface_subtle">#242D2A</color>
+    <color name="card_bg">#1B2220</color>
+    <color name="border_color">#33413D</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#F4F4F5</color>
+    <color name="text_main">#F4F4F5</color>
+    <color name="text_secondary">#B4BCC0</color>
+    <color name="text_sub">#B4BCC0</color>
+
+    <!-- Brand Colors -->
+    <color name="color_primary">#1F4E46</color>
+    <color name="color_primary_soft">#223833</color>
+    <color name="color_primary_tint">#331F4E46</color>
+    <color name="primary_green">#1F4E46</color>
+
+    <color name="color_accent">#B85D2B</color>
+    <color name="color_accent_tint">#33B85D2B</color>
+    <color name="accent_copper">#B85D2B</color>
+
+    <!-- Semantic Status Colors -->
+    <color name="success_green">#2A7B56</color>
+    <color name="success_tint">#1E382D</color>
+    <color name="warning_orange">#C96A36</color>
+    <color name="warning_tint">#38251B</color>
+    <color name="danger_red">#DC2626</color>
+    <color name="danger_tint">#3B1D1D</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>
