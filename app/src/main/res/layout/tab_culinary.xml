@@ -4,141 +4,142 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
-    android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="16dp">
+    android:orientation="vertical">
 
-    <!-- Deep Botanical Green Header Banner -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- Full-Width Edge-to-Edge Deep Botanical Green Header -->
+    <LinearLayout
+        android:id="@+id/layoutCulinaryHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        app:cardBackgroundColor="@color/color_primary"
-        app:cardCornerRadius="18dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="0dp">
+        android:background="@color/color_primary"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="18dp">
 
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:text="Katalog Kuliner"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Katalog Kuliner"
-                android:textColor="@color/white"
-                android:textSize="21sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvCulinarySummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="10 tempat makan sekitar ITS Surabaya, diurutkan dari terdekat."
-                android:textColor="#E6EFECE9"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Category Filter Chips -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupCulinaryFilter"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/tvCulinarySummary"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:layout_marginTop="4dp"
+            android:text="10 tempat makan sekitar ITS Surabaya, diurutkan dari terdekat."
+            android:textColor="#E6EFECE9"
+            android:textSize="12sp" />
+    </LinearLayout>
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterAll"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="Semua"
-                android:textColor="@color/text_primary"
-                app:chipBackgroundColor="@color/bg_surface"
-                app:chipStrokeColor="@color/border_color"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterKantin"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Kantin ITS"
-                android:textColor="@color/text_primary"
-                app:chipBackgroundColor="@color/bg_surface"
-                app:chipStrokeColor="@color/border_color"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterCoffee"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Kopi &amp; Nugas"
-                android:textColor="@color/text_primary"
-                app:chipBackgroundColor="@color/bg_surface"
-                app:chipStrokeColor="@color/border_color"
-                app:chipStrokeWidth="1dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipFilterBudget"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Hemat &lt;15k"
-                android:textColor="@color/text_primary"
-                app:chipBackgroundColor="@color/bg_surface"
-                app:chipStrokeColor="@color/border_color"
-                app:chipStrokeWidth="1dp" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnFetchOsmCulinary"
-        android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:layout_marginBottom="10dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="Cari Tempat Sekitar (Overpass API)"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        app:backgroundTint="@color/color_accent"
-        app:cornerRadius="12dp"
-        app:icon="@drawable/ic_search"
-        app:iconSize="18dp"
-        app:iconTint="@color/white" />
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progressCulinary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:indeterminate="true"
-        android:visibility="gone"
-        app:indicatorColor="@color/color_accent"
-        app:trackColor="@color/border_color" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvCulinary"
+    <!-- Category Filter Chips + Overpass Search -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="16dp" />
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCulinaryFilter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterAll"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Semua"
+                    android:textColor="@color/text_primary"
+                    app:chipBackgroundColor="@color/bg_surface"
+                    app:chipStrokeColor="@color/border_color"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterKantin"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kantin ITS"
+                    android:textColor="@color/text_primary"
+                    app:chipBackgroundColor="@color/bg_surface"
+                    app:chipStrokeColor="@color/border_color"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterCoffee"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kopi &amp; Nugas"
+                    android:textColor="@color/text_primary"
+                    app:chipBackgroundColor="@color/bg_surface"
+                    app:chipStrokeColor="@color/border_color"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterBudget"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hemat &lt;15k"
+                    android:textColor="@color/text_primary"
+                    app:chipBackgroundColor="@color/bg_surface"
+                    app:chipStrokeColor="@color/border_color"
+                    app:chipStrokeWidth="1dp" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFetchOsmCulinary"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginBottom="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Cari Tempat Sekitar (Overpass API)"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/color_accent"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_search"
+            app:iconSize="18dp"
+            app:iconTint="@color/white" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressCulinary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/color_accent"
+            app:trackColor="@color/border_color" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCulinary"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp" />
+    </LinearLayout>
 
 </LinearLayout>

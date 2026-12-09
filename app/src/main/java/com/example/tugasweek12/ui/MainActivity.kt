@@ -392,6 +392,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val baseSidePad = (12 * density).toInt()
         val baseTopPad = (12 * density).toInt()
 
+        val gpsHeader = viewGps.findViewById<View>(R.id.layoutGpsHeader)
+        val culinaryHeader = viewCulinary.findViewById<View>(R.id.layoutCulinaryHeader)
+        val profileHeader = viewProfile.findViewById<View>(R.id.layoutProfileHeader)
+
         ViewCompat.setOnApplyWindowInsetsListener(tabContainer) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
@@ -401,20 +405,30 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 baseSidePad,
                 0
             )
-            viewGps.setPadding(0, bars.top, 0, 0)
-            viewCulinary.setPadding(
-                (16 * density).toInt(),
-                bars.top + (16 * density).toInt(),
-                (16 * density).toInt(),
-                0
+            gpsHeader.setPadding(
+                (18 * density).toInt(),
+                bars.top + (18 * density).toInt(),
+                (18 * density).toInt(),
+                (38 * density).toInt()
+            )
+            culinaryHeader.setPadding(
+                (18 * density).toInt(),
+                bars.top + (18 * density).toInt(),
+                (18 * density).toInt(),
+                (18 * density).toInt()
             )
             layoutAiHeader.setPadding(
-                (16 * density).toInt(),
-                bars.top + (14 * density).toInt(),
-                (16 * density).toInt(),
-                (14 * density).toInt()
+                (18 * density).toInt(),
+                bars.top + (16 * density).toInt(),
+                (18 * density).toInt(),
+                (28 * density).toInt()
             )
-            viewProfile.setPadding(0, bars.top, 0, 0)
+            profileHeader.setPadding(
+                (18 * density).toInt(),
+                bars.top + (18 * density).toInt(),
+                (18 * density).toInt(),
+                (38 * density).toInt()
+            )
 
             insets
         }

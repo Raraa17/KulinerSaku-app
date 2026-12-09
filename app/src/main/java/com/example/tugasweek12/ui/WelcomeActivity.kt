@@ -18,9 +18,17 @@ class WelcomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_welcome)
 
         val rootView = findViewById<View>(R.id.welcomeRoot)
+        val headerView = findViewById<View>(R.id.layoutWelcomeHeader)
+        val density = resources.displayMetrics.density
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, bars.top, 0, bars.bottom)
+            headerView.setPadding(
+                (20 * density).toInt(),
+                bars.top + (24 * density).toInt(),
+                (20 * density).toInt(),
+                (40 * density).toInt()
+            )
+            view.setPadding(0, 0, 0, bars.bottom)
             insets
         }
 
